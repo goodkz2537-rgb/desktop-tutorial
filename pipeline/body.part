@@ -1,0 +1,199 @@
+<header class="hero">
+  <div>
+    <p class="kick">Performance · Retail WW · Tactical Target WK51</p>
+    <h1>iPhone WK51 — <span id="h-day">—</span></h1>
+    <p class="sub">ข้อมูล ณ <b id="h-asof">—</b> น. · Target WK51 <b id="h-tw">—</b> · Actual WTD <b id="h-aw">—</b> · WK51 (14–20 Dec) · มุมมอง <b id="h-scope">WW ทั้งหมด</b></p>
+  </div>
+  <div class="side">
+    <svg class="ring" id="ring" viewBox="0 0 130 130" role="img" aria-label="%Ach WTD"></svg>
+    <svg class="phones" viewBox="0 0 360 250" role="img" aria-label="ภาพประกอบ iPhone">
+      <defs>
+        <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#636366"/><stop offset=".55" stop-color="#2c2c2e"/><stop offset="1" stop-color="#000"/></linearGradient>
+        <linearGradient id="bod" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e5e5ea"/></linearGradient>
+        <radialGradient id="glo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="180" cy="118" rx="170" ry="110" fill="url(#glo)"/>
+      <g transform="translate(88 122) rotate(-14)"><rect x="-52" y="-66" width="104" height="132" rx="14" fill="url(#bod)" stroke="#fff" stroke-width="3"/><rect x="-46" y="-60" width="44" height="120" rx="9" fill="url(#scr)"/><rect x="2" y="-60" width="44" height="120" rx="9" fill="url(#scr)"/><line x1="0" y1="-62" x2="0" y2="62" stroke="#ffd0d6" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-family="Sarabun,sans-serif" font-size="22" font-weight="700" fill="#fff">DUO</text></g>
+      <g transform="translate(272 124) rotate(12)"><rect x="-34" y="-70" width="68" height="140" rx="15" fill="url(#bod)" stroke="#fff" stroke-width="3"/><rect x="-28" y="-64" width="56" height="128" rx="11" fill="url(#scr)"/><text x="0" y="4" text-anchor="middle" font-family="Sarabun,sans-serif" font-size="30" font-weight="800" fill="#fff">18</text><text x="0" y="24" text-anchor="middle" font-family="Sarabun,sans-serif" font-size="13" font-weight="700" fill="#f5f5f7" letter-spacing="2">PRO</text></g>
+      <g transform="translate(180 112)"><rect x="-44" y="-92" width="88" height="184" rx="19" fill="url(#bod)" stroke="#fff" stroke-width="3"/><rect x="-37" y="-85" width="74" height="170" rx="14" fill="url(#scr)"/><path d="M-37 -20 L37 -50 L37 -30 L-37 0 Z" fill="#fff" opacity=".12"/><text x="0" y="8" text-anchor="middle" font-family="Sarabun,sans-serif" font-size="44" font-weight="800" fill="#fff">18</text><text x="0" y="32" text-anchor="middle" font-family="Sarabun,sans-serif" font-size="13" font-weight="700" fill="#f5f5f7" letter-spacing="1">PRO MAX</text></g>
+      <g fill="#fff"><path d="M40 40 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z"/><path d="M330 30 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 Z"/></g>
+    </svg>
+  </div>
+  <div class="pages"><span class="page">🎯 iPhone WK51<small>14–20 Dec</small></span></div>
+</header>
+
+<section class="card" id="ctrl">
+  <h2 class="h2">📱 iPhone WK51 · ตัวกรอง</h2>
+  <p class="note">ตัวกรองนี้ใช้กับทุกส่วนของหน้า (KPI, รุ่น, Hourly, ตาราง และข้อความ LINE)</p>
+  <div class="flt">
+    <div class="seg" role="group" aria-label="Rank ตาม"><button type="button" data-rank="day">Rank ตาม %ACH Day</button><button type="button" data-rank="w">Rank ตาม %ACH Week</button></div>
+    <label class="flab">วันที่ <select id="f-day"></select></label>
+    <label class="flab">Region <select id="f-region"></select></label>
+    <label class="flab">Area <select id="f-area"></select></label>
+    <label class="flab">Type Shop <select id="f-type"></select></label>
+    <button class="btn" type="button" id="f-reset">ล้างตัวกรอง</button>
+  </div>
+</section>
+
+<style>
+.kgrid{display:grid;grid-template-columns:5fr 4fr;gap:16px}
+@media(max-width:1100px){.kgrid{grid-template-columns:1fr}}
+.kh{margin:0 0 8px;font-size:var(--body);color:#1d1d1f}
+.kc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#k-w{grid-template-columns:repeat(4,minmax(0,1fr))}
+#k-m{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:800px){#k-w,#k-m{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k{border:1px solid #e5e5ea;border-top:4px solid var(--blue);border-radius:12px;padding:10px 12px;background:#fff}
+.k .mid{color:var(--blue);font-size:26px}
+#k-m .k{border-top-color:#8e8e93}#k-m .k .mid{color:#1d1d1f;font-size:22px}
+.live{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:#ff3b30;color:#fff;font-size:12px;font-weight:700;vertical-align:2px}
+</style>
+<section class="card" id="kpis">
+  <div class="kgrid">
+    <div><h3 class="kh">WK51 · 14–20 Dec (WTD)</h3><div class="kc" id="k-w"></div></div>
+    <div><h3 class="kh">วันที่เลือก · <span id="k-dl">—</span></h3><div class="kc" id="k-d"></div></div>
+  </div>
+  <h3 class="kh" style="margin-top:14px">เดือน Dec (MTD)</h3>
+  <div class="kc" id="k-m"></div>
+</section>
+
+<style>
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:230px;padding-top:24px}
+.wcol{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;border-radius:8px}
+.wcol.we{background:#fdf0f3}.wcol.sel{outline:2px solid #1d1d1f;outline-offset:2px}
+.wbar{width:62%;border-radius:6px 6px 0 0;background:#1d1d1f;position:relative}
+.wbar .n18{position:absolute;inset:auto 0 0 0;background:#1d1d1f}.wbar{background:#c7c7cc}
+.wtg{position:absolute;left:8%;right:8%;border-top:2px dashed #0071e3}
+.wv{font-size:var(--cap);font-weight:700;font-variant-numeric:tabular-nums}
+.wl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;font-size:var(--cap);color:var(--mut);margin-top:6px}
+.wl b{display:block;color:var(--fg)}
+</style>
+<section class="card" id="trend">
+  <h2 class="h2">Trends Daily Sale · WK51</h2>
+  <p class="note">แท่งดำ = iPhone 18 (18 Pro Max / 18 Pro / Duo) · แท่งเทา = N- · เส้นประน้ำเงิน = Target วัน · พื้นชมพู = เสาร์-อาทิตย์ · กรอบดำ = วันที่เลือก · คลิกแท่งเพื่อเลือกวัน</p>
+  <div class="wk" id="wk"></div>
+  <div class="wl" id="wl"></div>
+</section>
+
+<style>
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.mc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.mc .nm{font-weight:700}.mc .big{font-size:24px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.mc .mb{height:6px;border-radius:3px;background:#eee;margin-top:6px;overflow:hidden}.mc .mb span{display:block;height:100%;background:var(--blue)}
+.mc.g18{border-top:4px solid #1d1d1f}.mc.gn{border-top:4px solid #c7c7cc}
+</style>
+<section class="card" id="bymodel">
+  <h2 class="h2">By Model · Actual</h2>
+  <p class="note">ตัวเลขใหญ่ = ยอดวันที่เลือก · บรรทัดล่าง = ยอด WTD (14 Dec ถึงวันที่เลือก) · % = สัดส่วนของยอด WTD · Stock คงเหลือ ณ เวลาที่ดึงข้อมูล (ไม่นับ DEMO / SEED)</p>
+  <div class="mods" id="mods"></div>
+</section>
+
+<style>
+.tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.list .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .v{font-size:var(--cap);color:var(--mut);font-variant-numeric:tabular-nums}
+</style>
+<section class="card" id="topbot">
+  <h2 class="h2">TOP 3 / BOTTOM 3 · by Area</h2>
+  <p class="note" id="tb-note">เรียงตามปุ่ม Rank ที่เลือก</p>
+  <div class="tb">
+    <div><p class="lab" style="color:var(--ok);font-weight:700">▲ TOP 3</p><ul class="list" id="top3"></ul></div>
+    <div><p class="lab" style="color:var(--bad);font-weight:700">▼ BOTTOM 3</p><ul class="list" id="bot3"></ul></div>
+  </div>
+</section>
+
+<style>
+.arows{display:grid;gap:6px}
+.ar{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) 160px;gap:10px;align-items:center;font-size:var(--cap)}
+.ar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{position:relative;height:20px;background:#f0f0f2;border-radius:5px}
+.track .fill{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.track .dot{position:absolute;top:-3px;width:4px;height:26px;margin-left:-2px;border-radius:2px;background:#1d1d1f}
+.track .goal{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed #1d1d1f;opacity:.55}
+.ar .vv{text-align:right;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:var(--cap);color:#555;margin:0 0 8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:600px){.ar{grid-template-columns:1fr 100px}.ar .track{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="card" id="achart">
+  <h2 class="h2">%ACH WTD by Area</h2>
+  <p class="note">แท่ง = %ACH WTD (Actual WTD ÷ Target ถึงวันที่ของ WK51) · ขีดดำ = %ACH ของวันที่เลือก · เส้นประ = 100% · เรียงตามปุ่ม Rank</p>
+  <div class="leg"><span><i style="background:#34c759"></i>≥80%</span><span><i style="background:#ffb340"></i>60–79%</span><span><i style="background:#ff6b5f"></i>&lt;60%</span><span><i style="background:#1d1d1f;width:4px"></i>%ACH Day</span></div>
+  <div class="arows" id="arows"></div>
+</section>
+
+<section class="card" id="region">
+  <h2 class="h2">By Region</h2>
+  <div class="wrap" id="t-region"></div>
+  <h2 class="h2" style="margin-top:14px">By Type Shop</h2>
+  <div class="wrap" id="t-type"></div>
+</section>
+
+<section class="card" id="area">
+  <div class="bar"><h2 class="h2">By Area</h2><button class="btn" type="button" data-copy="t-area">📋 คัดลอกตาราง</button></div>
+  <p class="note">%ACH Day = Actual วัน ÷ Target วันของ Area ตามไฟล์ Tactical Target WK51 (ค่าเริ่มต้นของ Rank) · %ACH เท่ากันเรียงตามยอดขาย · %ACH WTD = Actual WTD ÷ Target ถึงวันที่ · 🥇🥈🥉 = TOP 3 · 🔻 = BOTTOM 3</p>
+  <div class="wrap" id="t-area"></div>
+</section>
+
+<style>
+.heat td.h{min-width:44px;text-align:center}
+</style>
+<section class="card" id="hourly">
+  <div class="bar"><h2 class="h2">Hourly Sales (Unit) — Area · iPhone All Model</h2><button class="btn" type="button" data-copy="t-hour">📋 คัดลอกตาราง</button></div>
+  <p class="note">ยอดรายชั่วโมงของวันที่เลือก (<span id="hr-day">—</span>) ตามเวลาออกบิล · สีเข้ม = ขายมาก · ใช้ตัวกรองด้านบน</p>
+  <div class="wrap heat" id="t-hour"></div>
+</section>
+
+<section class="card" id="model">
+  <div class="bar"><h2 class="h2">By Model</h2><button class="btn" type="button" data-copy="t-fam">📋 คัดลอกตาราง</button></div>
+  <p class="note">Stock Cover = Stock ÷ ยอดขายเฉลี่ยต่อวันของ WTD (วัน) · ยังไม่มี Target รายรุ่นของ WK51</p>
+  <div class="wrap" id="t-fam"></div>
+  <div class="bar" style="margin-top:14px"><h2 class="h2">By Model × ความจุ</h2><button class="btn" type="button" data-copy="t-cap">📋 คัดลอกตาราง</button></div>
+  <div class="wrap" id="t-cap"></div>
+</section>
+
+<style>.tall{max-height:620px}</style>
+<section class="card" id="shop">
+  <div class="bar"><h2 class="h2">By Shop</h2><span class="sm" id="s-count"></span></div>
+  <div class="flt" style="margin-bottom:8px">
+    <select id="s-sale" aria-label="ยอดขาย"><option value="">ทุกร้าน</option><option value="nosale">ยังไม่มียอดวันที่เลือก</option><option value="miss">ต่ำกว่าเป้าวันที่เลือก</option><option value="hit">ถึงเป้าวันที่เลือก</option><option value="nostock18">ไม่มี Stock iPhone 18</option></select>
+    <input type="search" id="s-q" placeholder="ค้นหาชื่อร้าน / รหัสร้าน" aria-label="ค้นหาร้าน">
+    <button class="btn" type="button" data-copy="t-shop" data-csv="1">📋 คัดลอกเป็น CSV</button>
+    <span class="sm" id="copy-msg" role="status"></span>
+  </div>
+  <p class="note">คลิกหัวคอลัมน์เพื่อเรียง · ใช้ตัวกรอง Region / Area / Type Shop ด้านบนด้วย</p>
+  <div class="wrap tall" id="t-shop"></div>
+</section>
+
+<style>
+.foot{font-size:var(--cap);color:var(--mut)}.foot summary{cursor:pointer}.foot li{line-height:1.6}
+.lbox{position:fixed;top:14px;right:14px;z-index:50;display:flex;flex-direction:column;align-items:flex-end}
+.lbox>summary{list-style:none;cursor:pointer;font-weight:700;color:#fff;background:#06c755;padding:10px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid #fff}
+.lbox>summary::-webkit-details-marker{display:none}
+.lpanel{margin-top:8px;width:min(440px,calc(100vw - 28px));background:#fff;border:1px solid #e2e2e2;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:14px 16px}
+.ltext{margin:8px 0 0;white-space:pre-wrap;font:var(--cap)/1.55 'Sarabun',sans-serif;background:#f4fbf6;border:1px solid #c9ecd6;border-radius:12px;padding:12px 14px;max-height:min(60vh,520px);overflow:auto;user-select:text}
+</style>
+<details class="lbox" id="line">
+  <summary>💬 Text for LINE</summary>
+  <div class="lpanel">
+    <p class="note">สรุปวันที่เลือก + WTD + MTD ตามตัวกรอง · TOP/BOTTOM ตามปุ่ม Rank</p>
+    <div class="flt"><button class="btn" type="button" id="line-copy">📋 คัดลอกข้อความ</button><span class="sm" id="line-msg" role="status"></span></div>
+    <pre class="ltext" id="ltext"></pre>
+  </div>
+</details>
+
+<details class="foot">
+  <summary>นิยามและหมายเหตุ</summary>
+  <ul>
+    <li>Actual = ยอด iPhone จาก Daily Sale Report บริษัท ไวร์เออ แอนด์ ไวร์เลส ตามเวลาออกบิล ไม่นับ Credit Note · นับเฉพาะสินค้าที่ MAT_DATA (ชีต MASTER) ระบุเป็น APPLE IPHONE · FOR SALES (ไม่นับ DEMO / SEED / มือสอง) · รุ่นและความจุตาม CUSTOM_MODEL / CUSTOM_CAPACITY · นับเฉพาะ 237 ร้านในไฟล์ By Shop (ร้านนอกรายชื่อ <span id="n-unmap">0</span> เครื่องไม่นับ) · iPhone 18 = 18 Pro Max, 18 Pro, Duo · N- = รุ่นอื่นทั้งหมด</li>
+    <li>Target WK51 จากไฟล์ Tactical Target WK51: เป้ารายวันของแต่ละ Area (จ.–ศ. 445/วัน · ส.–อา. 650/วัน · รวม 3,525) กระจายลงร้านตามสัดส่วน Target เดือน Dec ของร้านใน Area เดียวกัน (ผลรวมรายร้านเท่ากับเป้า Area พอดี)</li>
+    <li>Target ถึงวันที่ = รวม Target วันตั้งแต่ 14 Dec ถึงวันที่เลือก · วันที่ยังไม่ปิดวัน (วันนี้) นับเป้าของวันนี้ตามสัดส่วนเวลาที่ผ่านไป (10:00–20:00) · Target วัน และ %ACH Day ยังเทียบกับเป้าเต็มวัน</li>
+    <li>Actual MTD = ยอด MTD ถึง 13 Dec (จากไฟล์ By Shop 15 Dec หักยอด 14–15 Dec) + ยอดจาก Daily Sale ตั้งแต่ 14 Dec ถึงวันที่เลือก</li>
+    <li>Stock = NET_BALANCE ของ iPhone (APPLE IPHONE · FOR SALES ตาม MAT_DATA) จาก Stock Balance Summary By Product ณ เวลาที่ดึงข้อมูล · ไม่นับ DEMO / SEED และมือสอง</li><li>เดือน Dec (MTD) ยังใช้ Target เดือนแบ่งรายสัปดาห์ 8-7-7-9 จาก Target by Brand Dec'26</li>
+    <li>สีของ %ACH: ≥80% เขียว, 60–79% เหลือง, &lt;60% แดง · No Sale = ร้านที่ยังไม่มียอด iPhone ในวันที่เลือก</li>
+  </ul>
+</details>
+
+</div>

@@ -1,0 +1,180 @@
+<script>
+{
+const D=__DATA__;
+const W2=.2237/7,W3=.2029/7,DAYS=[14,15,16,17,18,19,20],DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const AS=new Date(D.asof.replace(' ','T')),ASD=AS.getDate(),FRAC=Math.min(1,Math.max(0.05,(AS.getHours()+AS.getMinutes()/60-10)/10));
+const G18=new Set([0,1,2]);
+const S=D.shops.map((r,i)=>({i,code:r[0],shop:r[1],region:r[2],area:r[3],type:r[4],tm:r[5],ttd15:r[6],base:r[10],t:r[11]}));
+const sales=D.sales.map(s=>({s:s[0],d:s[1],h:s[2],f:s[3],c:s[4]}));
+const stock=D.stock.map(s=>({s:s[0],f:s[1],c:s[2],n:s[3]}));
+const st={day:ASD,region:'',area:'',type:'',rank:'day',sale:'',q:'',sk:'aw',sd:-1};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0=n=>n==null||!isFinite(n)?'—':Math.round(n).toLocaleString('en-US');
+const pct=(a,b)=>b>0?a/b*100:null;
+const fp=p=>p==null?'—':p.toFixed(1)+'%';
+const cls=p=>p==null?'':p>=80?'g':p>=60?'a':'r';
+const pill=p=>p==null?'<span class="sm">—</span>':`<span class="pill ${cls(p)}">${fp(p)}</span>`;
+const sg=n=>{const r=Math.round(n);return `<span class="${r>0?'pos':r<0?'neg':''}">${r>0?'+':''}${f0(r)}</span>`};
+const sgt=n=>{const r=Math.round(n);return (r>0?'+':'')+f0(r)};
+const uniq=a=>[...new Set(a)].sort();
+const isAll=()=>!st.region&&!st.area&&!st.type;
+const dLabel=d=>`${DN[d-14]} ${d} Dec`;
+const live=()=>st.day===ASD&&FRAC<1;
+const tday=(tm,d)=>tm*(d<=15?W2:W3);
+
+function agg(rows,day){
+  const set=new Set(rows.map(r=>r.i)),o={n:rows.length,tm:0,tw:0,ttw:0,td:0,ad:0,aw:0,a18:0,aN:0,ttm:0,base:0,s18:0,sN:0,nos:0};
+  const fr0=day===ASD?FRAC:1;
+  for(const r of rows){o.tm+=r.tm;o.base+=r.base;for(const d of DAYS){const t=r.t[d-14];o.tw+=t;if(d<day)o.ttw+=t;if(d===day){o.td+=t;o.ttw+=t*fr0}}
+    o.ttm+=r.ttd15+(day===14?-tday(r.tm,15):day>15?DAYS.filter(d=>d>15&&d<=day).reduce((a,d)=>a+tday(r.tm,d)*(d===day?fr0:1),0):0)}
+  const perShop=new Map();
+  for(const s of sales){if(!set.has(s.s)||s.d>day)continue;o.aw++;if(G18.has(s.f))o.a18++;else o.aN++;if(s.d===day){o.ad++;perShop.set(s.s,1)}}
+  for(const k of stock){if(set.has(k.s)){if(G18.has(k.f))o.s18+=k.n;else o.sN+=k.n}}
+  o.nos=rows.filter(r=>!perShop.has(r.i)).length;
+  const fr=day===ASD?FRAC:1,elapsed=day-14+fr;
+  o.am=o.base+o.aw;o.p_d=pct(o.ad,o.td);o.p_w=pct(o.aw,o.ttw);o.p_wk=pct(o.aw,o.tw);
+  o.gap_d=o.ad-o.td;o.gap_w=o.aw-o.ttw;o.rr_w=o.aw/elapsed*7;o.p_rrw=pct(o.rr_w,o.tw);
+  o.rr_d=o.ad/fr;o.p_rrd=pct(o.rr_d,o.td);
+  o.p_m=pct(o.am,o.ttm);o.rr_m=o.am/(day-1+fr)*31;o.p_rrm=pct(o.rr_m,o.tm);
+  const left=20-day+(fr<1?1-fr:0);o.left=left;o.need=left>0?Math.max(0,(o.tw-o.aw)/left):0;
+  return o;
+}
+const filt=()=>S.filter(r=>(!st.region||r.region===st.region)&&(!st.area||r.area===st.area)&&(!st.type||r.type===st.type));
+function group(rows,key){const m=new Map();for(const r of rows){if(!m.has(r[key]))m.set(r[key],[]);m.get(r[key]).push(r)}return [...m].map(([k,v])=>({key:k,region:v[0].region,...agg(v,st.day)}))}
+const rkv=o=>Math.round((st.rank==='day'?(o.p_d??-1):(o.p_w??-1))*10)/10;
+const rankSort=a=>a.slice().sort((x,y)=>rkv(y)-rkv(x)||(st.rank==='day'?y.ad-x.ad:y.aw-x.aw));
+
+function selects(){
+  const opt=(id,list,cur,all,lab=v=>v)=>{$(id).innerHTML=(all?`<option value="">${all}</option>`:'')+list.map(v=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(lab(v))}</option>`).join('')};
+  opt('f-day',DAYS.filter(d=>d<=ASD),st.day,'',d=>dLabel(d)+(d===ASD&&FRAC<1?' (วันนี้)':''));
+  opt('f-region',uniq(S.map(r=>r.region)),st.region,'ทุก Region');
+  opt('f-area',uniq(S.filter(r=>!st.region||r.region===st.region).map(r=>r.area)),st.area,'ทุก Area');
+  opt('f-type',uniq(S.map(r=>r.type)),st.type,'ทุก Type Shop');
+}
+function ring(p){
+  const v=Math.max(0,Math.min(p||0,100)),R=52,C=2*Math.PI*R,col=p>=80?'#34c759':p>=60?'#ffb340':'#ff6b5f';
+  $('ring').innerHTML=`<circle cx="65" cy="65" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/><circle cx="65" cy="65" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*v/100} ${C}" transform="rotate(-90 65 65)"/><text x="65" y="64" text-anchor="middle" font-size="26" font-weight="800">${p==null?'—':Math.round(p)+'%'}</text><text x="65" y="86" text-anchor="middle" font-size="12" opacity=".85">%Ach WTD</text>`;
+}
+const k=(l,v,s='')=>`<div class="k"><p class="lab">${l}</p><div class="mid">${v}</div>${s?`<p class="sm">${s}</p>`:''}</div>`;
+function kpis(o){
+  const lv=live();
+  $('k-dl').innerHTML=esc(dLabel(st.day))+(lv?`<span class="live">LIVE ${D.asof.slice(11)} · เวลาผ่านไป ${Math.round(FRAC*100)}%</span>`:'');
+  $('k-w').innerHTML=k('Target WK51',f0(o.tw),`${o.n} ร้าน`)+k('Actual WTD',f0(o.aw),`%Ach WK51 ${fp(o.p_wk)} · 18 ${f0(o.a18)} · N- ${f0(o.aN)}`)+k('Target ถึงวันที่ (WK51)',f0(o.ttw),`%Ach ${pill(o.p_w)} · Gap ${sg(o.gap_w)}`)+k('ต้องขายเฉลี่ย/วัน ที่เหลือ',f0(Math.ceil(o.need)),`อีก ${o.left.toFixed(1).replace('.0','')} วัน เพื่อให้ถึง Target WK51`);
+  $('k-d').innerHTML=k('Target วัน',f0(o.td))+k('Actual วัน',f0(o.ad),`Gap ${sg(o.gap_d)}`)+k('%Ach วัน',pill(o.p_d))+k('No Sale',f0(o.nos),`จาก ${o.n} ร้าน`);
+  $('k-m').innerHTML=k('Target เดือน',f0(o.tm))+k('Actual MTD',f0(o.am),`%Ach เดือน ${fp(pct(o.am,o.tm))}`)+k('Target ถึงวันที่ (8-7-7-9)',f0(o.ttm),`%Ach ${pill(o.p_m)} · Gap ${sg(o.am-o.ttm)}`);
+}
+function trend(rows){
+  const set=new Set(rows.map(r=>r.i)),v=DAYS.map(d=>{let a=0,b=0;for(const s of sales)if(s.d===d&&set.has(s.s)){G18.has(s.f)?a++:b++}return {d,a,b,t:rows.reduce((x,r)=>x+r.t[d-14],0)}});
+  const mx=Math.max(1,...v.map(x=>Math.max(x.a+x.b,x.t)))*1.12;
+  $('wk').innerHTML=v.map(x=>{const fut=x.d>ASD,tot=x.a+x.b,p=pct(tot,x.t);return `<div class="wcol${x.d>=19?' we':''}${x.d===st.day?' sel':''}" data-d="${x.d}" title="${esc(dLabel(x.d))} · Actual ${tot} / Target ${Math.round(x.t)}">${fut?'':`<span class="wv">${tot}</span><div class="wbar" style="height:${tot/mx*100}%"><span class="n18" style="height:${tot?x.a/tot*100:0}%"></span></div>`}<div class="wtg" style="bottom:${x.t/mx*100}%"></div></div>`}).join('');
+  $('wl').innerHTML=v.map(x=>{const tot=x.a+x.b,p=pct(tot,x.t);return `<span><b>${DN[x.d-14]} ${x.d}</b>${x.d>ASD?`เป้า ${f0(x.t)}`:`${pill(p)}`}</span>`}).join('');
+}
+function models(rows){
+  const set=new Set(rows.map(r=>r.i)),n=D.fam.length,d=Array(n).fill(0),w=Array(n).fill(0),s=Array(n).fill(0);
+  for(const x of sales)if(set.has(x.s)&&x.d<=st.day){w[x.f]++;if(x.d===st.day)d[x.f]++}
+  for(const x of stock)if(set.has(x.s))s[x.f]+=x.n;
+  const tw=w.reduce((a,b)=>a+b,0)||1,el=st.day-14+(st.day===ASD?FRAC:1);
+  return D.fam.map((nm,i)=>({i,nm,d:d[i],w:w[i],s:s[i],sh:w[i]/tw*100,cov:w[i]?s[i]/(w[i]/el):null})).filter(m=>m.w||m.s);
+}
+function modCards(ms){
+  $('mods').innerHTML=ms.filter(m=>m.w||m.s>50).map(m=>`<div class="mc ${G18.has(m.i)?'g18':'gn'}"><div class="nm">${esc(m.nm)}</div><div class="big">${f0(m.d)}</div><p class="sm">WTD ${f0(m.w)} · ${m.sh.toFixed(1)}%</p><div class="mb"><span style="width:${m.sh}%"></span></div><p class="sm">Stock ${f0(m.s)}</p></div>`).join('');
+}
+function modTables(rows,ms){
+  const el=st.day-14+(st.day===ASD?FRAC:1),tw=ms.reduce((a,m)=>a+m.w,0)||1;
+  const row=(nm,m)=>`<td>${f0(m.d)}</td><td>${f0(m.w)}</td><td>${(m.w/tw*100).toFixed(1)}%</td><td>${f0(m.s)}</td><td>${m.w?(m.s/(m.w/el)).toFixed(1):'—'}</td>`;
+  const HDm=`<th class="gd">Actual วัน</th><th class="gm">Actual WTD</th><th class="gm">%Share</th><th>Stock</th><th>Stock Cover (วัน)</th>`;
+  const sum=a=>a.reduce((o,m)=>({d:o.d+m.d,w:o.w+m.w,s:o.s+m.s}),{d:0,w:0,s:0});
+  const g18=ms.filter(m=>G18.has(m.i)),gN=ms.filter(m=>!G18.has(m.i));
+  $('t-fam').innerHTML=`<table><thead><tr><th class="l">กลุ่ม</th><th class="l">รุ่น</th>${HDm}</tr></thead><tbody>${ms.map(m=>`<tr><td class="l">${G18.has(m.i)?'iPhone 18':'N-'}</td><td class="l">${esc(m.nm)}</td>${row(m.nm,m)}</tr>`).join('')}<tr class="tot"><td class="l" colspan="2">รวม iPhone 18</td>${row('',sum(g18))}</tr><tr class="tot"><td class="l" colspan="2">รวม N-</td>${row('',sum(gN))}</tr><tr class="tot"><td class="l" colspan="2">TOTAL</td>${row('',sum(ms))}</tr></tbody></table>`;
+  const set=new Set(rows.map(r=>r.i)),mp=new Map(),key=(f,c)=>f*10+c;
+  const get=(f,c)=>{const kk=key(f,c);if(!mp.has(kk))mp.set(kk,{f,c,d:0,w:0,s:0});return mp.get(kk)};
+  for(const x of sales)if(set.has(x.s)&&x.d<=st.day){const o=get(x.f,x.c);o.w++;if(x.d===st.day)o.d++}
+  for(const x of stock)if(set.has(x.s))get(x.f,x.c).s+=x.n;
+  const L=[...mp.values()].filter(o=>o.w||o.s>=20).sort((a,b)=>a.f-b.f||a.c-b.c);
+  $('t-cap').innerHTML=`<table><thead><tr><th class="l">รุ่น</th><th class="l">ความจุ</th>${HDm}</tr></thead><tbody>${L.map(o=>`<tr><td class="l">${esc(D.fam[o.f])}</td><td class="l">${o.c>=0?esc(D.caps[o.c]):'อื่นๆ'}</td>${row('',o)}</tr>`).join('')}</tbody></table><p class="sm">แสดงเฉพาะรุ่น/ความจุที่มียอดขาย หรือมี Stock ตั้งแต่ 20 เครื่อง</p>`;
+}
+const HD=`<th class="gd">Target/วัน</th><th class="gd">Actual/วัน</th><th class="gd">%ACH Day</th><th class="gd">GAP Day</th><th class="gm">Target WK51</th><th class="gm">Target ถึงวันที่</th><th class="gm">Actual WTD</th><th class="gm">%ACH WTD</th><th class="gm">GAP WTD</th><th>Stock 18</th><th>Stock N-</th>`;
+const cells=o=>`<td>${f0(o.td)}</td><td>${f0(o.ad)}</td><td>${pill(o.p_d)}</td><td>${sg(o.gap_d)}</td><td>${f0(o.tw)}</td><td>${f0(o.ttw)}</td><td>${f0(o.aw)}</td><td>${pill(o.p_w)}</td><td>${sg(o.gap_w)}</td><td>${f0(o.s18)}</td><td>${f0(o.sN)}</td>`;
+function simple(id,groups,lab,tot){
+  const g=groups.slice().sort((a,b)=>b.tw-a.tw);
+  $(id).innerHTML=`<table><thead><tr><th class="l">${lab}</th><th>Shops</th><th>No Sale</th>${HD}</tr></thead><tbody>${g.map(o=>`<tr><td class="l">${esc(o.key)}</td><td>${o.n}</td><td>${o.nos}</td>${cells(o)}</tr>`).join('')}<tr class="tot"><td class="l">TOTAL</td><td>${tot.n}</td><td>${tot.nos}</td>${cells(tot)}</tr></tbody></table>`;
+}
+function topbot(areas){
+  const r=rankSort(areas),lab=st.rank==='day'?'%ACH Day':'%ACH WTD';
+  $('tb-note').textContent=`by Area · เรียงตาม ${lab}`+(areas.length<6?' · ตัวกรองนี้มี Area น้อยกว่า 6 จึงไม่แสดง BOTTOM 3':'');
+  const li=(a,i,t)=>`<li><span class="rk ${t}">${i}</span><span class="n">${esc(a.key)}</span>${pill(st.rank==='day'?a.p_d:a.p_w)}<span class="v">${f0(st.rank==='day'?a.ad:a.aw)} / ${f0(st.rank==='day'?a.td:a.ttw)}</span></li>`;
+  $('top3').innerHTML=r.slice(0,3).map((a,i)=>li(a,i+1,'t')).join('')||'<li class="sm">—</li>';
+  $('bot3').innerHTML=(r.length>=6?r.slice(-3).reverse():[]).map((a,i)=>li(a,r.length-i,'b')).join('')||'<li class="sm">—</li>';
+}
+function chart(areas){
+  const r=rankSort(areas),mx=Math.max(120,...r.map(a=>Math.max(a.p_w||0,a.p_d||0)));
+  const c=p=>p>=80?'#34c759':p>=60?'#ffb340':'#ff6b5f';
+  $('arows').innerHTML=r.map(a=>`<div class="ar"><span class="nm" title="${esc(a.key)}">${esc(a.key)}</span><div class="track"><div class="fill" style="width:${(a.p_w||0)/mx*100}%;background:${c(a.p_w)}"></div><div class="goal" style="left:${100/mx*100}%"></div>${a.p_d!=null?`<div class="dot" style="left:${Math.min(a.p_d,mx)/mx*100}%"></div>`:''}</div><span class="vv"><b>${fp(a.p_w)}</b> · Day ${fp(a.p_d)}</span></div>`).join('');
+}
+function areaT(areas,tot){
+  const r=rankSort(areas),n=r.length;
+  $('t-area').innerHTML=`<table><thead><tr><th class="l">Rank</th><th class="l">Region</th><th class="l">Area</th><th>Shops</th><th>No Sale</th>${HD}</tr></thead><tbody>${r.map((o,i)=>{const t=i<3,b=n>=6&&i>=n-3;return `<tr class="${t?'top':b?'bot':''}"><td class="l"><span class="rk ${t?'t':b?'b':''}">${i+1}</span> ${t?['🥇','🥈','🥉'][i]:b?'🔻':''}</td><td class="l">${esc(o.region)}</td><td class="l">${esc(o.key)}</td><td>${o.n}</td><td>${o.nos}</td>${cells(o)}</tr>`}).join('')}<tr class="tot"><td class="l" colspan="3">TOTAL</td><td>${tot.n}</td><td>${tot.nos}</td>${cells(tot)}</tr></tbody></table>`;
+}
+const HB=['≤10','11','12','13','14','15','16','17','18','19','20+'],hb=h=>h<=10?0:h>=20?10:h-10;
+function hourly(rows){
+  $('hr-day').textContent=dLabel(st.day)+(live()?` · ถึง ${D.asof.slice(11)} น.`:'');
+  const ar=new Map(rows.map(r=>[r.i,r.area])),m=new Map(),tot=Array(11).fill(0);
+  for(const s of sales){if(s.d!==st.day||!ar.has(s.s))continue;const a=ar.get(s.s);if(!m.has(a))m.set(a,Array(11).fill(0));m.get(a)[hb(s.h)]++;tot[hb(s.h)]++}
+  const areas=uniq(rows.map(r=>r.area)),mx=Math.max(1,...[...m.values()].flat());
+  const cell=v=>`<td class="h" style="background:${v?`rgba(0,113,227,${.08+.8*v/mx})`:'transparent'};color:${v/mx>.55?'#fff':'inherit'}">${v||''}</td>`;
+  $('t-hour').innerHTML=`<table><thead><tr><th class="l">Area</th><th>รวม</th>${HB.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${areas.map(a=>{const v=m.get(a)||Array(11).fill(0);return `<tr><td class="l">${esc(a)}</td><td><b>${v.reduce((x,y)=>x+y,0)}</b></td>${v.map(cell).join('')}</tr>`}).join('')}<tr class="tot"><td class="l">TOTAL</td><td>${tot.reduce((x,y)=>x+y,0)}</td>${tot.map(v=>`<td class="h">${v}</td>`).join('')}</tr></tbody></table>`;
+}
+const SC=[['shop','Shop','l'],['area','Area','l'],['type','Type','l'],['td','Target/วัน','gd'],['ad','Actual/วัน','gd'],['p_d','%ACH Day','gd'],['gap_d','GAP Day','gd'],['tw','Target WK51','gm'],['ttw','Target ถึงวันที่','gm'],['aw','Actual WTD','gm'],['p_w','%ACH WTD','gm'],['gap_w','GAP WTD','gm'],['s18','Stock 18',''],['sN','Stock N-','']];
+let shopCache=null,shopKey='';
+function shopT(rows){
+  const kk=[st.day,st.region,st.area,st.type].join('|');
+  if(kk!==shopKey){shopCache=rows.map(r=>({...r,...agg([r],st.day)}));shopKey=kk}
+  const q=st.q.trim().toLowerCase();
+  const r=shopCache.filter(x=>(!q||x.shop.toLowerCase().includes(q)||x.code.includes(q))&&(st.sale!=='nosale'||!x.ad)&&(st.sale!=='miss'||x.ad<x.td)&&(st.sale!=='hit'||(x.td>0&&x.ad>=x.td))&&(st.sale!=='nostock18'||!x.s18));
+  const kx=st.sk,d=st.sd;
+  r.sort((a,b)=>{const A=a[kx],B=b[kx];if(typeof A==='string')return d*A.localeCompare(B);return d*((A??-1e9)-(B??-1e9))});
+  $('s-count').textContent=`${r.length} ร้าน`;
+  const v=(x,c)=>c.startsWith('p_')?pill(x[c]):c.startsWith('gap')?sg(x[c]):['shop','area','type'].includes(c)?esc(x[c]):f0(x[c]);
+  $('t-shop').innerHTML=`<table><thead><tr>${SC.map(([c,l,g])=>`<th class="s ${g}" data-k="${c}">${l}${st.sk===c?(st.sd<0?' ▼':' ▲'):''}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr><td class="l" title="${esc(x.code)}">${esc(x.shop)}</td>${SC.slice(1).map(([c,,g])=>`<td class="${g==='l'?'l':''}">${v(x,c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function lineText(o,areas,ms){
+  const r=rankSort(areas),lab=st.rank==='day'?'%ACH Day':'%ACH WTD';
+  const scope=isAll()?'WW':[st.region,st.area,st.type].filter(Boolean).join(' · ');
+  const ln=a=>`${a.key} ${fp(st.rank==='day'?a.p_d:a.p_w)} (${f0(st.rank==='day'?a.ad:a.aw)}/${f0(st.rank==='day'?a.td:a.ttw)})`;
+  let t=`🎯 iPhone WK51 — ${dLabel(st.day)}${live()?` (ณ ${D.asof.slice(11)} น.)`:''}\n${scope}\n\n🗓 วันนี้\nTarget ${f0(o.td)} | Actual ${f0(o.ad)} | %Ach ${fp(o.p_d)} | Gap ${sgt(o.gap_d)}\n`+`No Sale ${o.nos}/${o.n} ร้าน\n\n📊 WK51 (WTD)\nTarget WK51 ${f0(o.tw)} | Actual ${f0(o.aw)} (${fp(o.p_wk)})\nTarget ถึงวันที่ ${f0(o.ttw)} | %Ach ${fp(o.p_w)} | Gap ${sgt(o.gap_w)}\nต้องขายเฉลี่ย ${f0(Math.ceil(o.need))} เครื่อง/วัน\n\n📅 MTD Dec\nActual ${f0(o.am)} / Target ถึงวันที่ ${f0(o.ttm)} (${fp(o.p_m)})\n\n📱 By Model (วันนี้ / WTD)\n`+ms.filter(m=>m.w).map(m=>`${m.nm} ${m.d} / ${m.w}`).join('\n');
+  if(r.length>1){t+=`\n\n▲ TOP 3 Area (${lab})\n`+r.slice(0,3).map((a,i)=>`${['🥇','🥈','🥉'][i]} ${ln(a)}`).join('\n');
+    if(r.length>=6)t+=`\n\n▼ BOTTOM 3 Area (${lab})\n`+r.slice(-3).reverse().map(a=>`🔻 ${ln(a)}`).join('\n');}
+  $('ltext').textContent=t;
+}
+function render(){
+  selects();
+  const rows=filt(),tot=agg(rows,st.day),areas=group(rows,'area'),ms=models(rows);
+  document.querySelectorAll('[data-rank]').forEach(b=>b.classList.toggle('on',b.dataset.rank===st.rank));
+  $('h-day').textContent=dLabel(st.day);$('h-asof').textContent=`${ASD} Dec ${D.asof.slice(11)}`;
+  $('h-tw').textContent=f0(tot.tw);$('h-aw').textContent=f0(tot.aw);
+  $('h-scope').textContent=isAll()?'WW ทั้งหมด':[st.region,st.area,st.type].filter(Boolean).join(' · ');
+  $('n-unmap').textContent=D.unmapped;
+  ring(tot.p_w);kpis(tot);trend(rows);modCards(ms);topbot(areas);chart(areas);
+  simple('t-region',group(rows,'region'),'Region',tot);simple('t-type',group(rows,'type'),'Type Shop',tot);
+  areaT(areas,tot);hourly(rows);modTables(rows,ms);shopT(rows);lineText(tot,areas,ms);
+}
+$('f-day').onchange=e=>{st.day=+e.target.value;render()};
+$('f-region').onchange=e=>{st.region=e.target.value;st.area='';render()};
+$('f-area').onchange=e=>{st.area=e.target.value;render()};
+$('f-type').onchange=e=>{st.type=e.target.value;render()};
+$('f-reset').onclick=()=>{Object.assign(st,{region:'',area:'',type:''});render()};
+document.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>{st.rank=b.dataset.rank;render()});
+$('wk').addEventListener('click',e=>{const c=e.target.closest('.wcol');if(!c)return;const d=+c.dataset.d;if(d<=ASD){st.day=d;render()}});
+$('s-sale').onchange=e=>{st.sale=e.target.value;shopT(filt())};
+$('s-q').oninput=e=>{st.q=e.target.value;shopT(filt())};
+$('t-shop').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const c=th.dataset.k;if(st.sk===c)st.sd=-st.sd;else{st.sk=c;st.sd=['shop','area','type'].includes(c)?1:-1}shopT(filt())});
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);$(msg).textContent='คัดลอกแล้ว ✅'}catch(e){$(msg).textContent='คัดลอกอัตโนมัติไม่ได้ ให้ลากเลือกเอง'}setTimeout(()=>$(msg).textContent='',2500)}
+$('line-copy').onclick=()=>copy($('ltext').textContent,'line-msg');
+const tableText=(id,sep)=>[...$(id).querySelectorAll('tr')].map(tr=>[...tr.cells].map(c=>{const t=c.textContent.replace(/[▲▼]/g,'').trim();return sep===','&&/[",]/.test(t)?`"${t.replace(/"/g,'""')}"`:t}).join(sep)).join('\n');
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const old=b.textContent;try{await navigator.clipboard.writeText(tableText(b.dataset.copy,b.dataset.csv?',':'\t'));b.textContent='✅ คัดลอกแล้ว'}catch(e){b.textContent='คัดลอกไม่ได้'}setTimeout(()=>b.textContent=old,2500)});
+render();
+}
+</script>
+</body>
+</html>
