@@ -195,14 +195,14 @@ tr.bot td{background:rgba(255,59,48,.09)}tr.bot td:first-child{box-shadow:inset 
 </section>
 
 <section class="card" id="region">
-  <div class="bar"><h2 class="h2">By Region</h2><button class="btn" type="button" data-cap="t-region" data-title="By Region">📷 Capture</button></div>
+  <div class="bar"><h2 class="h2">By Region</h2><button class="btn" type="button" data-cap="t-region" data-title="By Region">📷 Capture</button><button class="btn" type="button" data-export="t-region" data-title="By Region">⬇ Export CSV</button></div>
   <div class="wrap" id="t-region"></div>
-  <div class="bar" style="margin-top:14px"><h2 class="h2">By Type Shop</h2><button class="btn" type="button" data-cap="t-type" data-title="By Type Shop">📷 Capture</button></div>
+  <div class="bar" style="margin-top:14px"><h2 class="h2">By Type Shop</h2><button class="btn" type="button" data-cap="t-type" data-title="By Type Shop">📷 Capture</button><button class="btn" type="button" data-export="t-type" data-title="By Type Shop">⬇ Export CSV</button></div>
   <div class="wrap" id="t-type"></div>
 </section>
 
 <section class="card" id="area">
-  <div class="bar"><h2 class="h2">By Area</h2><div class="flt"><button class="btn" type="button" data-cap="t-area" data-title="By Area">📷 Capture</button><button class="btn" type="button" data-copy="t-area">📋 คัดลอกตาราง</button></div></div>
+  <div class="bar"><h2 class="h2">By Area</h2><div class="flt"><button class="btn" type="button" data-cap="t-area" data-title="By Area">📷 Capture</button><button class="btn" type="button" data-export="t-area" data-title="By Area">⬇ Export CSV</button></div></div>
   <p class="note">%ACH Day = Actual วัน ÷ Target วันของ Area ตามไฟล์ Tactical Target WK51 (ค่าเริ่มต้นของ Rank) · %ACH เท่ากันเรียงตามยอดขาย · %ACH WTD = Actual WTD ÷ Target ถึงวันที่ · 🥇🥈🥉 = TOP 3 · 🔻 = BOTTOM 3</p>
   <div class="wrap" id="t-area"></div>
 </section>
@@ -211,16 +211,16 @@ tr.bot td{background:rgba(255,59,48,.09)}tr.bot td:first-child{box-shadow:inset 
 .heat td.h{min-width:44px;text-align:center}
 </style>
 <section class="card" id="hourly">
-  <div class="bar"><h2 class="h2">Hourly Sales (Unit) — Area · iPhone All Model</h2><div class="flt"><button class="btn" type="button" data-cap="t-hour" data-title="Hourly Sales">📷 Capture</button><button class="btn" type="button" data-copy="t-hour">📋 คัดลอกตาราง</button></div></div>
+  <div class="bar"><h2 class="h2">Hourly Sales (Unit) — Area · iPhone All Model</h2><div class="flt"><button class="btn" type="button" data-cap="t-hour" data-title="Hourly Sales">📷 Capture</button><button class="btn" type="button" data-export="t-hour" data-title="Hourly Sales">⬇ Export CSV</button></div></div>
   <p class="note">ยอดรายชั่วโมงของวันที่เลือก (<span id="hr-day">—</span>) ตามเวลาออกบิล · สีเข้ม = ขายมาก · ใช้ตัวกรองด้านบน</p>
   <div class="wrap heat" id="t-hour"></div>
 </section>
 
 <section class="card" id="model">
-  <div class="bar"><h2 class="h2">By Model</h2><div class="flt"><button class="btn" type="button" data-cap="t-fam" data-title="By Model">📷 Capture</button><button class="btn" type="button" data-copy="t-fam">📋 คัดลอกตาราง</button></div></div>
+  <div class="bar"><h2 class="h2">By Model</h2><div class="flt"><button class="btn" type="button" data-cap="t-fam" data-title="By Model">📷 Capture</button><button class="btn" type="button" data-export="t-fam" data-title="By Model">⬇ Export CSV</button></div></div>
   <p class="note">Stock Cover = Stock ÷ ยอดขายเฉลี่ยต่อวันของ WTD (วัน) · ยังไม่มี Target รายรุ่นของ WK51</p>
   <div class="wrap" id="t-fam"></div>
-  <div class="bar" style="margin-top:14px"><h2 class="h2">By Model × ความจุ</h2><div class="flt"><button class="btn" type="button" data-cap="t-cap" data-title="By Model × ความจุ">📷 Capture</button><button class="btn" type="button" data-copy="t-cap">📋 คัดลอกตาราง</button></div></div>
+  <div class="bar" style="margin-top:14px"><h2 class="h2">By Model × ความจุ</h2><div class="flt"><button class="btn" type="button" data-cap="t-cap" data-title="By Model × ความจุ">📷 Capture</button><button class="btn" type="button" data-export="t-cap" data-title="By Model x ความจุ">⬇ Export CSV</button></div></div>
   <div class="wrap" id="t-cap"></div>
 </section>
 
@@ -232,8 +232,7 @@ tr.bot td{background:rgba(255,59,48,.09)}tr.bot td:first-child{box-shadow:inset 
     <select id="s-area" aria-label="Area ของตารางร้าน"></select>
     <select id="s-sale" aria-label="ยอดขาย"><option value="">ทุกร้าน</option><option value="nosale">ยังไม่มียอดวันที่เลือก</option><option value="miss">ต่ำกว่าเป้าวันที่เลือก</option><option value="hit">ถึงเป้าวันที่เลือก</option><option value="nostock18">ไม่มี Stock iPhone 18</option></select>
     <input type="search" id="s-q" placeholder="ค้นหาชื่อร้าน / รหัสร้าน" aria-label="ค้นหาร้าน">
-    <button class="btn" type="button" data-cap="t-shop" data-title="By Shop">📷 Capture</button><button class="btn" type="button" data-copy="t-shop" data-csv="1">📋 คัดลอกเป็น CSV</button>
-    <span class="sm" id="copy-msg" role="status"></span>
+    <button class="btn" type="button" data-cap="t-shop" data-title="By Shop">📷 Capture</button><button class="btn" type="button" data-export="t-shop" data-title="By Shop">⬇ Export CSV</button>
   </div>
   <p class="note">คลิกหัวคอลัมน์เพื่อเรียง · ใช้ตัวกรอง Region / Area / Type Shop ด้านบนด้วย</p>
   <div class="wrap tall" id="t-shop"></div>
@@ -476,8 +475,12 @@ $('s-q').oninput=e=>{st.q=e.target.value;shopT(filt())};
 $('t-shop').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const c=th.dataset.k;if(st.sk===c)st.sd=-st.sd;else{st.sk=c;st.sd=['shop','area','type'].includes(c)?1:-1}shopT(filt())});
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);$(msg).textContent='คัดลอกแล้ว ✅'}catch(e){$(msg).textContent='คัดลอกอัตโนมัติไม่ได้ ให้ลากเลือกเอง'}setTimeout(()=>$(msg).textContent='',2500)}
 $('line-copy').onclick=()=>copy($('ltext').textContent,'line-msg');
-const tableText=(id,sep)=>[...$(id).querySelectorAll('tr')].map(tr=>[...tr.cells].map(c=>{const t=c.textContent.replace(/[▲▼]/g,'').trim();return sep===','&&/[",]/.test(t)?`"${t.replace(/"/g,'""')}"`:t}).join(sep)).join('\n');
-document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const old=b.textContent;try{await navigator.clipboard.writeText(tableText(b.dataset.copy,b.dataset.csv?',':'\t'));b.textContent='✅ คัดลอกแล้ว'}catch(e){b.textContent='คัดลอกไม่ได้'}setTimeout(()=>b.textContent=old,2500)});
+function tableCSV(id){return [...$(id).querySelectorAll('tr')].map((tr,ri)=>(id==='t-shop'?[ri?tr.cells[0].title:'Shop Code']:[]).concat([...tr.cells].map(c=>c.textContent)).map(c=>{let t=String(c).replace(/[▲▼🥇🥈🥉🔻]/g,'').replace(/\s+/g,' ').trim();if(/^[+-]?[\d,]+(\.\d+)?%?$/.test(t))t=t.replace(/,/g,'');return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t}).join(',')).join('\r\n')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-export]');if(!b)return;
+  const name=`iPhone_WK51_${b.dataset.title.replace(/[^A-Za-z0-9ก-๙]+/g,'_')}_${D.asof.slice(5,10).replace('-','')}_${(D.dayLast&&D.dayLast[st.day]||D.asof.slice(11)).replace(':','')}_day${st.day}.csv`;
+  const url=URL.createObjectURL(new Blob(['﻿'+tableCSV(b.dataset.export)],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  const o=b.textContent;b.textContent='✅ ดาวน์โหลดแล้ว';setTimeout(()=>b.textContent=o,2000)});
 // ---- 📷 Capture (html2canvas) ----
 let shotName='iphone-wk51.png';
 function loadH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
