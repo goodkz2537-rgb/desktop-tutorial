@@ -155,7 +155,7 @@
   <div class="wrap" id="t-cap"></div>
 </section>
 
-<style>.tall{max-height:620px}</style>
+<style>.tall{max-height:620px}#t-shop td:first-child{white-space:normal;min-width:13em}#t-area td:nth-child(2){white-space:normal}</style>
 <section class="card" id="shop">
   <div class="bar"><h2 class="h2">By Shop</h2><span class="sm" id="s-count"></span></div>
   <div class="flt" style="margin-bottom:8px">

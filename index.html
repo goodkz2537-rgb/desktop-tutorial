@@ -33,7 +33,9 @@ select,input[type=search]{font:16px 'Sarabun',sans-serif;padding:7px 10px;border
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(0,113,227,.5);outline-offset:2px}
 .wrap{overflow:auto;max-width:100%}
 table{border-collapse:collapse;font-size:var(--cap);font-variant-numeric:tabular-nums;width:100%}
-th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{white-space:normal;line-height:1.15;vertical-align:bottom;min-width:3.2em}
+td .pill{padding:1px 4px}
 th{position:sticky;top:0;background:#e9e9ea;font-weight:600;z-index:1;border-bottom:2px solid #8a8a8a}
 th.gd{background:#d1e5fa;border-bottom-color:var(--blue)}
 th.gm{background:#b3d4f7;border-bottom-color:#5ac8fa}
@@ -221,7 +223,7 @@ tr.bot td{background:rgba(255,59,48,.09)}tr.bot td:first-child{box-shadow:inset 
   <div class="wrap" id="t-cap"></div>
 </section>
 
-<style>.tall{max-height:620px}</style>
+<style>.tall{max-height:620px}#t-shop td:first-child{white-space:normal;min-width:13em}#t-area td:nth-child(2){white-space:normal}</style>
 <section class="card" id="shop">
   <div class="bar"><h2 class="h2">By Shop</h2><span class="sm" id="s-count"></span></div>
   <div class="flt" style="margin-bottom:8px">
