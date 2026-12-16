@@ -199,7 +199,7 @@ tr.bot td{background:color-mix(in srgb,#ff3b30 9%,transparent)}tr.bot td:first-c
 
 <section class="card" id="area">
   <div class="bar"><h2 class="h2">By Area</h2><button class="btn" type="button" data-copy="t-area">📋 คัดลอกตาราง</button></div>
-  <p class="note">%ACH Day = Actual วัน ÷ Target วัน · %ACH WTD = Actual WTD ÷ Target ถึงวันที่ · 🥇🥈🥉 = TOP 3 · 🔻 = BOTTOM 3</p>
+  <p class="note">%ACH Day = Actual วัน ÷ Target วันของ Area ตามไฟล์ Tactical Target WK51 (ค่าเริ่มต้นของ Rank) · %ACH เท่ากันเรียงตามยอดขาย · %ACH WTD = Actual WTD ÷ Target ถึงวันที่ · 🥇🥈🥉 = TOP 3 · 🔻 = BOTTOM 3</p>
   <div class="wrap" id="t-area"></div>
 </section>
 
@@ -272,7 +272,7 @@ const G18=new Set([0,1,2]);
 const S=D.shops.map((r,i)=>({i,code:r[0],shop:r[1],region:r[2],area:r[3],type:r[4],tm:r[5],ttd15:r[6],base:r[10],t:r[11]}));
 const sales=D.sales.map(s=>({s:s[0],d:s[1],h:s[2],f:s[3],c:s[4]}));
 const stock=D.stock.map(s=>({s:s[0],f:s[1],c:s[2],n:s[3]}));
-const st={day:ASD,region:'',area:'',type:'',rank:'w',sale:'',q:'',sk:'aw',sd:-1};
+const st={day:ASD,region:'',area:'',type:'',rank:'day',sale:'',q:'',sk:'aw',sd:-1};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f0=n=>n==null||!isFinite(n)?'—':Math.round(n).toLocaleString('en-US');
@@ -307,7 +307,7 @@ function agg(rows,day){
 }
 const filt=()=>S.filter(r=>(!st.region||r.region===st.region)&&(!st.area||r.area===st.area)&&(!st.type||r.type===st.type));
 function group(rows,key){const m=new Map();for(const r of rows){if(!m.has(r[key]))m.set(r[key],[]);m.get(r[key]).push(r)}return [...m].map(([k,v])=>({key:k,region:v[0].region,...agg(v,st.day)}))}
-const rkv=o=>st.rank==='day'?(o.p_d??-1):(o.p_w??-1);
+const rkv=o=>Math.round((st.rank==='day'?(o.p_d??-1):(o.p_w??-1))*10)/10;
 const rankSort=a=>a.slice().sort((x,y)=>rkv(y)-rkv(x)||(st.rank==='day'?y.ad-x.ad:y.aw-x.aw));
 
 function selects(){
