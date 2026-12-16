@@ -159,6 +159,8 @@
 <section class="card" id="shop">
   <div class="bar"><h2 class="h2">By Shop</h2><span class="sm" id="s-count"></span></div>
   <div class="flt" style="margin-bottom:8px">
+    <select id="s-region" aria-label="Region ของตารางร้าน"></select>
+    <select id="s-area" aria-label="Area ของตารางร้าน"></select>
     <select id="s-sale" aria-label="ยอดขาย"><option value="">ทุกร้าน</option><option value="nosale">ยังไม่มียอดวันที่เลือก</option><option value="miss">ต่ำกว่าเป้าวันที่เลือก</option><option value="hit">ถึงเป้าวันที่เลือก</option><option value="nostock18">ไม่มี Stock iPhone 18</option></select>
     <input type="search" id="s-q" placeholder="ค้นหาชื่อร้าน / รหัสร้าน" aria-label="ค้นหาร้าน">
     <button class="btn" type="button" data-cap="t-shop" data-title="By Shop">📷 Capture</button><button class="btn" type="button" data-copy="t-shop" data-csv="1">📋 คัดลอกเป็น CSV</button>

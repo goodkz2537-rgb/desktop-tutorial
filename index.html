@@ -228,6 +228,8 @@ tr.bot td{background:rgba(255,59,48,.09)}tr.bot td:first-child{box-shadow:inset 
 <section class="card" id="shop">
   <div class="bar"><h2 class="h2">By Shop</h2><span class="sm" id="s-count"></span></div>
   <div class="flt" style="margin-bottom:8px">
+    <select id="s-region" aria-label="Region ของตารางร้าน"></select>
+    <select id="s-area" aria-label="Area ของตารางร้าน"></select>
     <select id="s-sale" aria-label="ยอดขาย"><option value="">ทุกร้าน</option><option value="nosale">ยังไม่มียอดวันที่เลือก</option><option value="miss">ต่ำกว่าเป้าวันที่เลือก</option><option value="hit">ถึงเป้าวันที่เลือก</option><option value="nostock18">ไม่มี Stock iPhone 18</option></select>
     <input type="search" id="s-q" placeholder="ค้นหาชื่อร้าน / รหัสร้าน" aria-label="ค้นหาร้าน">
     <button class="btn" type="button" data-cap="t-shop" data-title="By Shop">📷 Capture</button><button class="btn" type="button" data-copy="t-shop" data-csv="1">📋 คัดลอกเป็น CSV</button>
@@ -297,7 +299,7 @@ const G18=new Set([0,1,2]);
 const S=D.shops.map((r,i)=>({i,code:r[0],shop:r[1],region:r[2],area:r[3],type:r[4],tm:r[5],ttd15:r[6],base:r[10],t:r[11]}));
 const sales=D.sales.map(s=>({s:s[0],d:s[1],h:s[2],f:s[3],c:s[4]}));
 const stock=D.stock.map(s=>({s:s[0],f:s[1],c:s[2],n:s[3]}));
-const st={day:ASD,region:'',area:'',type:'',rank:'day',sale:'',q:'',sk:'aw',sd:-1};
+const st={day:ASD,region:'',area:'',type:'',rank:'day',sale:'',q:'',sregion:'',sarea:'',sk:'aw',sd:-1};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f0=n=>n==null||!isFinite(n)?'—':Math.round(n).toLocaleString('en-US');
@@ -420,8 +422,12 @@ let shopCache=null,shopKey='';
 function shopT(rows){
   const kk=[st.day,st.region,st.area,st.type].join('|');
   if(kk!==shopKey){shopCache=rows.map(r=>({...r,...agg([r],st.day)}));shopKey=kk}
+  const regs=uniq(rows.map(r=>r.region));if(!regs.includes(st.sregion))st.sregion='';
+  const ars=uniq(rows.filter(r=>!st.sregion||r.region===st.sregion).map(r=>r.area));if(!ars.includes(st.sarea))st.sarea='';
+  $('s-region').innerHTML='<option value="">ทุก Region</option>'+regs.map(v=>`<option${v===st.sregion?' selected':''}>${esc(v)}</option>`).join('');
+  $('s-area').innerHTML='<option value="">ทุก Area</option>'+ars.map(v=>`<option${v===st.sarea?' selected':''}>${esc(v)}</option>`).join('');
   const q=st.q.trim().toLowerCase();
-  const r=shopCache.filter(x=>(!q||x.shop.toLowerCase().includes(q)||x.code.includes(q))&&(st.sale!=='nosale'||!x.ad)&&(st.sale!=='miss'||x.ad<x.td)&&(st.sale!=='hit'||(x.td>0&&x.ad>=x.td))&&(st.sale!=='nostock18'||!x.s18));
+  const r=shopCache.filter(x=>(!st.sregion||x.region===st.sregion)&&(!st.sarea||x.area===st.sarea)&&(!q||x.shop.toLowerCase().includes(q)||x.code.includes(q))&&(st.sale!=='nosale'||!x.ad)&&(st.sale!=='miss'||x.ad<x.td)&&(st.sale!=='hit'||(x.td>0&&x.ad>=x.td))&&(st.sale!=='nostock18'||!x.s18));
   const kx=st.sk,d=st.sd;
   r.sort((a,b)=>{const A=a[kx],B=b[kx];if(typeof A==='string')return d*A.localeCompare(B);return d*((A??-1e9)-(B??-1e9))});
   $('s-count').textContent=`${r.length} ร้าน`;
@@ -456,6 +462,8 @@ $('f-type').onchange=e=>{st.type=e.target.value;render()};
 $('f-reset').onclick=()=>{Object.assign(st,{region:'',area:'',type:''});render()};
 document.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>{st.rank=b.dataset.rank;render()});
 $('wk').addEventListener('click',e=>{const c=e.target.closest('.wcol');if(!c)return;const d=+c.dataset.d;if(d<=ASD){st.day=d;render()}});
+$('s-region').onchange=e=>{st.sregion=e.target.value;st.sarea='';shopT(filt())};
+$('s-area').onchange=e=>{st.sarea=e.target.value;shopT(filt())};
 $('s-sale').onchange=e=>{st.sale=e.target.value;shopT(filt())};
 $('s-q').oninput=e=>{st.q=e.target.value;shopT(filt())};
 $('t-shop').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const c=th.dataset.k;if(st.sk===c)st.sd=-st.sd;else{st.sk=c;st.sd=['shop','area','type'].includes(c)?1:-1}shopT(filt())});
@@ -471,7 +479,8 @@ async function capture(id,title,btn){
   try{
     await loadH2C();
     const src=$(id),box=document.createElement('div');box.className='capbox';
-    const scope=isAll()?'WW ทั้งหมด':[st.region,st.area,st.type].filter(Boolean).join(' · ');
+    let scope=isAll()?'WW ทั้งหมด':[st.region,st.area,st.type].filter(Boolean).join(' · ');
+    if(id==='t-shop'&&(st.sregion||st.sarea))scope=[st.sregion,st.sarea].filter(Boolean).join(' · ')+(st.type?' · '+st.type:'');
     box.innerHTML=`<div class="caphead"><b>📱 iPhone WK51 · ${esc(title)}</b><span>${esc(dLabel(st.day))} · ข้อมูล ณ ${esc(D.asof.slice(11))} น. · ${esc(scope)} · Rank ${st.rank==='day'?'%ACH Day':'%ACH Week'}</span></div>`;
     const cl=src.cloneNode(true);cl.removeAttribute('id');
     const inner=src.matches('section')?cl:Object.assign(document.createElement('div'),{className:'card'});
