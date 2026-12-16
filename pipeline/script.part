@@ -173,6 +173,43 @@ async function copy(text,msg){try{await navigator.clipboard.writeText(text);$(ms
 $('line-copy').onclick=()=>copy($('ltext').textContent,'line-msg');
 const tableText=(id,sep)=>[...$(id).querySelectorAll('tr')].map(tr=>[...tr.cells].map(c=>{const t=c.textContent.replace(/[▲▼]/g,'').trim();return sep===','&&/[",]/.test(t)?`"${t.replace(/"/g,'""')}"`:t}).join(sep)).join('\n');
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const old=b.textContent;try{await navigator.clipboard.writeText(tableText(b.dataset.copy,b.dataset.csv?',':'\t'));b.textContent='✅ คัดลอกแล้ว'}catch(e){b.textContent='คัดลอกไม่ได้'}setTimeout(()=>b.textContent=old,2500)});
+// ---- 📷 Capture (html2canvas) ----
+let shotName='iphone-wk51.png';
+function loadH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function capture(id,title,btn){
+  const old=btn.textContent;btn.textContent='⏳ กำลังสร้างรูป…';btn.disabled=true;
+  try{
+    await loadH2C();
+    const src=$(id),box=document.createElement('div');box.className='capbox';
+    const scope=isAll()?'WW ทั้งหมด':[st.region,st.area,st.type].filter(Boolean).join(' · ');
+    box.innerHTML=`<div class="caphead"><b>📱 iPhone WK51 · ${esc(title)}</b><span>${esc(dLabel(st.day))} · ข้อมูล ณ ${esc(D.asof.slice(11))} น. · ${esc(scope)} · Rank ${st.rank==='day'?'%ACH Day':'%ACH Week'}</span></div>`;
+    const cl=src.cloneNode(true);cl.removeAttribute('id');
+    const inner=src.matches('section')?cl:Object.assign(document.createElement('div'),{className:'card'});
+    if(inner!==cl)inner.appendChild(cl);
+    box.appendChild(inner);document.body.appendChild(box);
+    const t=src.querySelector('table')||(src.matches('table')?src:null),w=Math.max(src.scrollWidth,t?t.scrollWidth:0,src.clientWidth)+40;
+    box.style.width=Math.min(Math.max(w+32,640),2400)+'px';
+    await (document.fonts?document.fonts.ready:Promise.resolve());
+    const c=await html2canvas(box,{scale:2,backgroundColor:'#f5f5f7',useCORS:true,logging:false});
+    box.remove();
+    shotName=`iPhone_WK51_${title.replace(/[^A-Za-z0-9ก-๙]+/g,'_')}_${D.asof.replace(/[: ]/g,'').slice(4)}.png`;
+    $('shot-img').src=c.toDataURL('image/png');
+    $('shot-msg').className='shot-msg';$('shot-msg').textContent='👆 คลิกที่รูปเพื่อคัดลอก แล้ววางใน LINE ได้ทันที (⌘V / Ctrl+V)';
+    $('shot').hidden=false;
+  }catch(e){alertMsg(btn,'สร้างรูปไม่ได้')}
+  finally{btn.textContent=old;btn.disabled=false}
+}
+function alertMsg(btn,m){const o=btn.textContent;btn.textContent=m;setTimeout(()=>btn.textContent=o,2500)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cap]');if(b)capture(b.dataset.cap,b.dataset.title,b)});
+$('shot-img').onclick=async()=>{
+  try{const blob=await (await fetch($('shot-img').src)).blob();await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    $('shot-msg').className='shot-msg ok';$('shot-msg').textContent='✅ คัดลอกรูปแล้ว ไปวางใน LINE ได้เลย'}
+  catch(e){$('shot-msg').className='shot-msg bad';$('shot-msg').textContent='เบราว์เซอร์ไม่ให้คัดลอกอัตโนมัติ: คลิกขวาที่รูป › Copy Image (มือถือ: กดค้างที่รูป) หรือกดบันทึกเป็นไฟล์'}
+};
+$('shot-save').onclick=()=>{const a=document.createElement('a');a.href=$('shot-img').src;a.download=shotName;document.body.appendChild(a);a.click();a.remove()};
+$('shot-close').onclick=()=>{$('shot').hidden=true};
+$('shot').addEventListener('click',e=>{if(e.target.id==='shot')$('shot').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('shot').hidden=true});
 render();
 }
 </script>

@@ -13,7 +13,7 @@
 body{margin:0;background:#f5f5f7;color:var(--fg);font:var(--body)/1.5 'Sarabun',sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #root{max-width:1400px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:20px}
-.card{background:#fff;border:1px solid color-mix(in srgb,var(--blue) 14%,var(--line));border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.06);padding:12px 20px}
+.card{background:#fff;border:1px solid #c8dcf2;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.06);padding:12px 20px}
 .h2{font-size:var(--head);font-weight:600;margin:0 0 6px -20px;display:inline-flex;align-items:center;gap:8px;color:#fff;background:linear-gradient(90deg,#1d1d1f,#3a3a3c);padding:6px 18px 6px 12px;border-radius:0 999px 999px 0}
 .h2::before{content:'';width:6px;height:1.1em;border-radius:3px;background:#fff}
 .note{font-size:var(--cap);color:var(--mut);margin:0 0 8px}
@@ -21,7 +21,7 @@ body{margin:0;background:#f5f5f7;color:var(--fg);font:var(--body)/1.5 'Sarabun',
 .mid{font-size:var(--head);font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
 .sm{font-size:var(--cap);color:var(--mut);margin:4px 0 0;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;padding:1px 6px;border-radius:4px;font-variant-numeric:tabular-nums;font-weight:600}
-.pill.g{background:color-mix(in srgb,var(--ok) 18%,transparent);color:#17663f}.pill.a{background:color-mix(in srgb,var(--warn) 22%,transparent);color:#7a5400}.pill.r{background:color-mix(in srgb,var(--bad) 14%,transparent);color:#a30010}
+.pill.g{background:rgba(31,138,85,.18);color:#17663f}.pill.a{background:rgba(201,138,0,.22);color:#7a5400}.pill.r{background:rgba(215,0,21,.14);color:#a30010}
 .pos{color:#1f9d4c;font-weight:600}.neg{color:var(--bad);font-weight:600}
 .btn{font:600 var(--body) 'Sarabun',sans-serif;padding:6px 14px;border-radius:999px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;min-height:40px}
 .btn:hover{background:var(--blue);color:#fff}
@@ -30,17 +30,17 @@ body{margin:0;background:#f5f5f7;color:var(--fg);font:var(--body)/1.5 'Sarabun',
 .seg button+button{border-left:2px solid var(--blue)}
 .seg button.on{background:var(--blue);color:#fff}
 select,input[type=search]{font:16px 'Sarabun',sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--fg);min-height:40px}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 50%,transparent);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(0,113,227,.5);outline-offset:2px}
 .wrap{overflow:auto;max-width:100%}
 table{border-collapse:collapse;font-size:var(--cap);font-variant-numeric:tabular-nums;width:100%}
 th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{position:sticky;top:0;background:#e9e9ea;font-weight:600;z-index:1;border-bottom:2px solid #8a8a8a}
-th.gd{background:color-mix(in srgb,var(--blue) 18%,#fff);border-bottom-color:var(--blue)}
-th.gm{background:color-mix(in srgb,var(--blue) 30%,#fff);border-bottom-color:#5ac8fa}
+th.gd{background:#d1e5fa;border-bottom-color:var(--blue)}
+th.gm{background:#b3d4f7;border-bottom-color:#5ac8fa}
 .l{text-align:left}tr.tot td{font-weight:700;border-top:1px solid var(--mut);background:#fafafa}
 th.s{cursor:pointer}th.s:hover{text-decoration:underline}
-tr.top td{background:color-mix(in srgb,#34c759 12%,transparent)}tr.top td:first-child{box-shadow:inset 4px 0 0 #34c759}
-tr.bot td{background:color-mix(in srgb,#ff3b30 9%,transparent)}tr.bot td:first-child{box-shadow:inset 4px 0 0 #ff3b30}
+tr.top td{background:rgba(52,199,89,.12)}tr.top td:first-child{box-shadow:inset 4px 0 0 #34c759}
+tr.bot td{background:rgba(255,59,48,.09)}tr.bot td:first-child{box-shadow:inset 4px 0 0 #ff3b30}
 .rk{display:inline-flex;min-width:26px;height:24px;padding:0 4px;border-radius:12px;align-items:center;justify-content:center;font-weight:700;background:#eee}
 .rk.t{background:#34c759;color:#fff}.rk.b{background:#ff3b30;color:#fff}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
@@ -115,6 +115,7 @@ tr.bot td{background:color-mix(in srgb,#ff3b30 9%,transparent)}tr.bot td:first-c
 .live{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:#ff3b30;color:#fff;font-size:12px;font-weight:700;vertical-align:2px}
 </style>
 <section class="card" id="kpis">
+  <div class="bar" style="justify-content:flex-end"><button class="btn" type="button" data-cap="kpis" data-title="สรุป KPI">📷 Capture</button></div>
   <div class="kgrid">
     <div><h3 class="kh">WK51 · 14–20 Dec (WTD)</h3><div class="kc" id="k-w"></div></div>
     <div><h3 class="kh">วันที่เลือก · <span id="k-dl">—</span></h3><div class="kc" id="k-d"></div></div>
@@ -135,7 +136,7 @@ tr.bot td{background:color-mix(in srgb,#ff3b30 9%,transparent)}tr.bot td:first-c
 .wl b{display:block;color:var(--fg)}
 </style>
 <section class="card" id="trend">
-  <h2 class="h2">Trends Daily Sale · WK51</h2>
+  <div class="bar"><h2 class="h2">Trends Daily Sale · WK51</h2><button class="btn" type="button" data-cap="trend" data-title="Trends Daily Sale">📷 Capture</button></div>
   <p class="note">แท่งดำ = iPhone 18 (18 Pro Max / 18 Pro / Duo) · แท่งเทา = N- · เส้นประน้ำเงิน = Target วัน · พื้นชมพู = เสาร์-อาทิตย์ · กรอบดำ = วันที่เลือก · คลิกแท่งเพื่อเลือกวัน</p>
   <div class="wk" id="wk"></div>
   <div class="wl" id="wl"></div>
@@ -149,7 +150,7 @@ tr.bot td{background:color-mix(in srgb,#ff3b30 9%,transparent)}tr.bot td:first-c
 .mc.g18{border-top:4px solid #1d1d1f}.mc.gn{border-top:4px solid #c7c7cc}
 </style>
 <section class="card" id="bymodel">
-  <h2 class="h2">By Model · Actual</h2>
+  <div class="bar"><h2 class="h2">By Model · Actual</h2><button class="btn" type="button" data-cap="bymodel" data-title="By Model">📷 Capture</button></div>
   <p class="note">ตัวเลขใหญ่ = ยอดวันที่เลือก · บรรทัดล่าง = ยอด WTD (14 Dec ถึงวันที่เลือก) · % = สัดส่วนของยอด WTD · Stock คงเหลือ ณ เวลาที่ดึงข้อมูล (ไม่นับ DEMO / SEED)</p>
   <div class="mods" id="mods"></div>
 </section>
@@ -162,7 +163,7 @@ tr.bot td{background:color-mix(in srgb,#ff3b30 9%,transparent)}tr.bot td:first-c
 .list .v{font-size:var(--cap);color:var(--mut);font-variant-numeric:tabular-nums}
 </style>
 <section class="card" id="topbot">
-  <h2 class="h2">TOP 3 / BOTTOM 3 · by Area</h2>
+  <div class="bar"><h2 class="h2">TOP 3 / BOTTOM 3 · by Area</h2><button class="btn" type="button" data-cap="topbot" data-title="TOP 3 / BOTTOM 3">📷 Capture</button></div>
   <p class="note" id="tb-note">เรียงตามปุ่ม Rank ที่เลือก</p>
   <div class="tb">
     <div><p class="lab" style="color:var(--ok);font-weight:700">▲ TOP 3</p><ul class="list" id="top3"></ul></div>
@@ -184,21 +185,21 @@ tr.bot td{background:color-mix(in srgb,#ff3b30 9%,transparent)}tr.bot td:first-c
 @media(max-width:600px){.ar{grid-template-columns:1fr 100px}.ar .track{grid-column:1/-1;grid-row:2}}
 </style>
 <section class="card" id="achart">
-  <h2 class="h2">%ACH WTD by Area</h2>
+  <div class="bar"><h2 class="h2">%ACH WTD by Area</h2><button class="btn" type="button" data-cap="achart" data-title="%ACH WTD by Area">📷 Capture</button></div>
   <p class="note">แท่ง = %ACH WTD (Actual WTD ÷ Target ถึงวันที่ของ WK51) · ขีดดำ = %ACH ของวันที่เลือก · เส้นประ = 100% · เรียงตามปุ่ม Rank</p>
   <div class="leg"><span><i style="background:#34c759"></i>≥80%</span><span><i style="background:#ffb340"></i>60–79%</span><span><i style="background:#ff6b5f"></i>&lt;60%</span><span><i style="background:#1d1d1f;width:4px"></i>%ACH Day</span></div>
   <div class="arows" id="arows"></div>
 </section>
 
 <section class="card" id="region">
-  <h2 class="h2">By Region</h2>
+  <div class="bar"><h2 class="h2">By Region</h2><button class="btn" type="button" data-cap="t-region" data-title="By Region">📷 Capture</button></div>
   <div class="wrap" id="t-region"></div>
-  <h2 class="h2" style="margin-top:14px">By Type Shop</h2>
+  <div class="bar" style="margin-top:14px"><h2 class="h2">By Type Shop</h2><button class="btn" type="button" data-cap="t-type" data-title="By Type Shop">📷 Capture</button></div>
   <div class="wrap" id="t-type"></div>
 </section>
 
 <section class="card" id="area">
-  <div class="bar"><h2 class="h2">By Area</h2><button class="btn" type="button" data-copy="t-area">📋 คัดลอกตาราง</button></div>
+  <div class="bar"><h2 class="h2">By Area</h2><div class="flt"><button class="btn" type="button" data-cap="t-area" data-title="By Area">📷 Capture</button><button class="btn" type="button" data-copy="t-area">📋 คัดลอกตาราง</button></div></div>
   <p class="note">%ACH Day = Actual วัน ÷ Target วันของ Area ตามไฟล์ Tactical Target WK51 (ค่าเริ่มต้นของ Rank) · %ACH เท่ากันเรียงตามยอดขาย · %ACH WTD = Actual WTD ÷ Target ถึงวันที่ · 🥇🥈🥉 = TOP 3 · 🔻 = BOTTOM 3</p>
   <div class="wrap" id="t-area"></div>
 </section>
@@ -207,16 +208,16 @@ tr.bot td{background:color-mix(in srgb,#ff3b30 9%,transparent)}tr.bot td:first-c
 .heat td.h{min-width:44px;text-align:center}
 </style>
 <section class="card" id="hourly">
-  <div class="bar"><h2 class="h2">Hourly Sales (Unit) — Area · iPhone All Model</h2><button class="btn" type="button" data-copy="t-hour">📋 คัดลอกตาราง</button></div>
+  <div class="bar"><h2 class="h2">Hourly Sales (Unit) — Area · iPhone All Model</h2><div class="flt"><button class="btn" type="button" data-cap="t-hour" data-title="Hourly Sales">📷 Capture</button><button class="btn" type="button" data-copy="t-hour">📋 คัดลอกตาราง</button></div></div>
   <p class="note">ยอดรายชั่วโมงของวันที่เลือก (<span id="hr-day">—</span>) ตามเวลาออกบิล · สีเข้ม = ขายมาก · ใช้ตัวกรองด้านบน</p>
   <div class="wrap heat" id="t-hour"></div>
 </section>
 
 <section class="card" id="model">
-  <div class="bar"><h2 class="h2">By Model</h2><button class="btn" type="button" data-copy="t-fam">📋 คัดลอกตาราง</button></div>
+  <div class="bar"><h2 class="h2">By Model</h2><div class="flt"><button class="btn" type="button" data-cap="t-fam" data-title="By Model">📷 Capture</button><button class="btn" type="button" data-copy="t-fam">📋 คัดลอกตาราง</button></div></div>
   <p class="note">Stock Cover = Stock ÷ ยอดขายเฉลี่ยต่อวันของ WTD (วัน) · ยังไม่มี Target รายรุ่นของ WK51</p>
   <div class="wrap" id="t-fam"></div>
-  <div class="bar" style="margin-top:14px"><h2 class="h2">By Model × ความจุ</h2><button class="btn" type="button" data-copy="t-cap">📋 คัดลอกตาราง</button></div>
+  <div class="bar" style="margin-top:14px"><h2 class="h2">By Model × ความจุ</h2><div class="flt"><button class="btn" type="button" data-cap="t-cap" data-title="By Model × ความจุ">📷 Capture</button><button class="btn" type="button" data-copy="t-cap">📋 คัดลอกตาราง</button></div></div>
   <div class="wrap" id="t-cap"></div>
 </section>
 
@@ -226,7 +227,7 @@ tr.bot td{background:color-mix(in srgb,#ff3b30 9%,transparent)}tr.bot td:first-c
   <div class="flt" style="margin-bottom:8px">
     <select id="s-sale" aria-label="ยอดขาย"><option value="">ทุกร้าน</option><option value="nosale">ยังไม่มียอดวันที่เลือก</option><option value="miss">ต่ำกว่าเป้าวันที่เลือก</option><option value="hit">ถึงเป้าวันที่เลือก</option><option value="nostock18">ไม่มี Stock iPhone 18</option></select>
     <input type="search" id="s-q" placeholder="ค้นหาชื่อร้าน / รหัสร้าน" aria-label="ค้นหาร้าน">
-    <button class="btn" type="button" data-copy="t-shop" data-csv="1">📋 คัดลอกเป็น CSV</button>
+    <button class="btn" type="button" data-cap="t-shop" data-title="By Shop">📷 Capture</button><button class="btn" type="button" data-copy="t-shop" data-csv="1">📋 คัดลอกเป็น CSV</button>
     <span class="sm" id="copy-msg" role="status"></span>
   </div>
   <p class="note">คลิกหัวคอลัมน์เพื่อเรียง · ใช้ตัวกรอง Region / Area / Type Shop ด้านบนด้วย</p>
@@ -249,6 +250,27 @@ tr.bot td{background:color-mix(in srgb,#ff3b30 9%,transparent)}tr.bot td:first-c
     <pre class="ltext" id="ltext"></pre>
   </div>
 </details>
+
+<style>
+.shot{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.shot[hidden]{display:none}
+.shot-card{background:#fff;border-radius:16px;padding:16px;max-width:min(1200px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.shot-msg{margin:0;font-weight:600;color:#444}.shot-msg.ok{color:var(--ok)}.shot-msg.bad{color:var(--bad)}
+.shot-img{cursor:copy;max-width:100%;max-height:70vh;object-fit:contain;border:1px solid #eee;border-radius:8px;align-self:center}
+.shot-btns{display:flex;gap:8px;justify-content:flex-end}
+.capbox{position:fixed;left:-10000px;top:0;background:#f5f5f7;padding:16px;font-family:'Sarabun',sans-serif}
+.capbox .card{box-shadow:none}.capbox .wrap{overflow:visible!important;max-height:none!important}
+.capbox th{position:static}.capbox .btn,.capbox [data-cap],.capbox .flt{display:none!important}
+.caphead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;background:#1d1d1f;color:#fff;border-radius:12px;padding:10px 16px;margin-bottom:10px}
+.caphead b{font-size:20px}.caphead span{font-size:14px;opacity:.85}
+</style>
+<div class="shot" id="shot" hidden>
+  <div class="shot-card" role="dialog" aria-label="ภาพ Capture">
+    <p class="shot-msg" id="shot-msg">👆 คลิกที่รูปเพื่อคัดลอก แล้ววางใน LINE ได้ทันที (⌘V / Ctrl+V)</p>
+    <img class="shot-img" id="shot-img" alt="ภาพ Capture">
+    <div class="shot-btns"><button class="btn" type="button" id="shot-save">💾 บันทึกเป็นไฟล์</button><button class="btn" type="button" id="shot-close">ปิด</button></div>
+  </div>
+</div>
 
 <details class="foot">
   <summary>นิยามและหมายเหตุ</summary>
@@ -438,6 +460,43 @@ async function copy(text,msg){try{await navigator.clipboard.writeText(text);$(ms
 $('line-copy').onclick=()=>copy($('ltext').textContent,'line-msg');
 const tableText=(id,sep)=>[...$(id).querySelectorAll('tr')].map(tr=>[...tr.cells].map(c=>{const t=c.textContent.replace(/[▲▼]/g,'').trim();return sep===','&&/[",]/.test(t)?`"${t.replace(/"/g,'""')}"`:t}).join(sep)).join('\n');
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const old=b.textContent;try{await navigator.clipboard.writeText(tableText(b.dataset.copy,b.dataset.csv?',':'\t'));b.textContent='✅ คัดลอกแล้ว'}catch(e){b.textContent='คัดลอกไม่ได้'}setTimeout(()=>b.textContent=old,2500)});
+// ---- 📷 Capture (html2canvas) ----
+let shotName='iphone-wk51.png';
+function loadH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function capture(id,title,btn){
+  const old=btn.textContent;btn.textContent='⏳ กำลังสร้างรูป…';btn.disabled=true;
+  try{
+    await loadH2C();
+    const src=$(id),box=document.createElement('div');box.className='capbox';
+    const scope=isAll()?'WW ทั้งหมด':[st.region,st.area,st.type].filter(Boolean).join(' · ');
+    box.innerHTML=`<div class="caphead"><b>📱 iPhone WK51 · ${esc(title)}</b><span>${esc(dLabel(st.day))} · ข้อมูล ณ ${esc(D.asof.slice(11))} น. · ${esc(scope)} · Rank ${st.rank==='day'?'%ACH Day':'%ACH Week'}</span></div>`;
+    const cl=src.cloneNode(true);cl.removeAttribute('id');
+    const inner=src.matches('section')?cl:Object.assign(document.createElement('div'),{className:'card'});
+    if(inner!==cl)inner.appendChild(cl);
+    box.appendChild(inner);document.body.appendChild(box);
+    const t=src.querySelector('table')||(src.matches('table')?src:null),w=Math.max(src.scrollWidth,t?t.scrollWidth:0,src.clientWidth)+40;
+    box.style.width=Math.min(Math.max(w+32,640),2400)+'px';
+    await (document.fonts?document.fonts.ready:Promise.resolve());
+    const c=await html2canvas(box,{scale:2,backgroundColor:'#f5f5f7',useCORS:true,logging:false});
+    box.remove();
+    shotName=`iPhone_WK51_${title.replace(/[^A-Za-z0-9ก-๙]+/g,'_')}_${D.asof.replace(/[: ]/g,'').slice(4)}.png`;
+    $('shot-img').src=c.toDataURL('image/png');
+    $('shot-msg').className='shot-msg';$('shot-msg').textContent='👆 คลิกที่รูปเพื่อคัดลอก แล้ววางใน LINE ได้ทันที (⌘V / Ctrl+V)';
+    $('shot').hidden=false;
+  }catch(e){alertMsg(btn,'สร้างรูปไม่ได้')}
+  finally{btn.textContent=old;btn.disabled=false}
+}
+function alertMsg(btn,m){const o=btn.textContent;btn.textContent=m;setTimeout(()=>btn.textContent=o,2500)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cap]');if(b)capture(b.dataset.cap,b.dataset.title,b)});
+$('shot-img').onclick=async()=>{
+  try{const blob=await (await fetch($('shot-img').src)).blob();await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    $('shot-msg').className='shot-msg ok';$('shot-msg').textContent='✅ คัดลอกรูปแล้ว ไปวางใน LINE ได้เลย'}
+  catch(e){$('shot-msg').className='shot-msg bad';$('shot-msg').textContent='เบราว์เซอร์ไม่ให้คัดลอกอัตโนมัติ: คลิกขวาที่รูป › Copy Image (มือถือ: กดค้างที่รูป) หรือกดบันทึกเป็นไฟล์'}
+};
+$('shot-save').onclick=()=>{const a=document.createElement('a');a.href=$('shot-img').src;a.download=shotName;document.body.appendChild(a);a.click();a.remove()};
+$('shot-close').onclick=()=>{$('shot').hidden=true};
+$('shot').addEventListener('click',e=>{if(e.target.id==='shot')$('shot').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('shot').hidden=true});
 render();
 }
 </script>
