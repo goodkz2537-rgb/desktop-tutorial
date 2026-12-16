@@ -36,6 +36,7 @@ table{border-collapse:collapse;font-size:var(--cap);font-variant-numeric:tabular
 th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{white-space:normal;line-height:1.15;vertical-align:bottom;min-width:3.2em}
 td .pill{padding:1px 4px}
+@media(max-width:1200px){table{font-size:13.5px}th,td{padding:4px 4px}}
 th{position:sticky;top:0;background:#e9e9ea;font-weight:600;z-index:1;border-bottom:2px solid #8a8a8a}
 th.gd{background:#d1e5fa;border-bottom-color:var(--blue)}
 th.gm{background:#b3d4f7;border-bottom-color:#5ac8fa}
