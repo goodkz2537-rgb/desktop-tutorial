@@ -72,6 +72,7 @@ def build(sales_path, stock_path):
     idx = {s[0]: i for i, s in enumerate(S)}
 
     sales, asof, unmapped, new_codes = [], None, 0, collections.Counter()
+    day_last = {}
     for r in read_csv(sales_path):
         if r.get('ORDER_STATUS') != 'Payment':
             continue
@@ -90,6 +91,7 @@ def build(sales_path, stock_path):
         for _ in range(int(r['QTY'] or 1)):
             sales.append([idx[r['SHOP_CODE']], t.day, t.hour, *inf])
         asof = max(asof or t, t)
+        day_last[t.day] = max(day_last.get(t.day, t), t)
     if asof is None:
         sys.exit('No iPhone sales for %s..%s in %s' % (days[0], days[-1], sales_path))
 
@@ -117,69 +119,44 @@ def build(sales_path, stock_path):
     tw = [[round(tgt['areas'][s[3]][d] * s[5] / tm_area[s[3]], 4) for d in range(7)] for s in S]
     shops = [s[:10] + [base[i], tw[i]] for i, s in enumerate(S)]
     D = {'shops': shops, 'sales': sales, 'stock': [[a, b, c, n] for (a, b, c), n in stk.items()],
-         'fam': FAM, 'caps': CAPS, 'asof': asof.strftime('%Y-%m-%d %H:%M'), 'unmapped': unmapped}
+         'fam': FAM, 'caps': CAPS, 'asof': asof.strftime('%Y-%m-%d %H:%M'), 'unmapped': unmapped,
+         'dayLast': {d: v.strftime('%H:%M') for d, v in day_last.items()}}
     return D, new_codes
 
 
 def line_text(D):
-    """Same summary as the page's 'Text for LINE' panel for WW, ranked by %ACH Day."""
+    """Same text as the page's 'Text for LINE' panel for WW on the latest day."""
     S, sales = D['shops'], D['sales']
     asof = datetime.datetime.strptime(D['asof'], '%Y-%m-%d %H:%M')
     day = asof.day
-    frac = min(1, max(.05, (asof.hour + asof.minute / 60 - 10) / 10))
-    live = frac < 1
-
-    def agg(rows):
-        ids = {r for r in rows}
-        o = dict(n=len(rows), td=0, ad=0, tw=0, ttw=0, aw=0, tm=0, ttm=0, base=0)
-        for i in rows:
-            s = S[i]
-            o['tm'] += s[5]; o['base'] += s[10]
-            for k in range(7):
-                d = 14 + k; t = s[11][k]
-                o['tw'] += t
-                if d < day: o['ttw'] += t
-                if d == day: o['td'] += t; o['ttw'] += t * frac
-            o['ttm'] += s[6] + (-(s[5] * W2) if day == 14 else sum(s[5] * W3 * (frac if d == day else 1) for d in range(16, day + 1)))
-        shops_sold = set()
-        for x in sales:
-            if x[0] in ids and x[1] <= day:
-                o['aw'] += 1
-                if x[1] == day: o['ad'] += 1; shops_sold.add(x[0])
-        o['nos'] = o['n'] - len(shops_sold)
-        o['am'] = o['base'] + o['aw']
-        return o
-
+    k = day - 14
     pct = lambda a, b: a / b * 100 if b else None
     fp = lambda p: '—' if p is None else '%.1f%%' % p
     f0 = lambda n: '{:,}'.format(round(n))
     sg = lambda n: ('+' if round(n) > 0 else '') + f0(n)
-    o = agg(list(range(len(S))))
-    areas = collections.defaultdict(list)
-    for i, s in enumerate(S): areas[s[3]].append(i)
-    A = []
-    for k, v in areas.items():
-        a = agg(v); a['key'] = k; a['p'] = pct(a['ad'], a['td']); A.append(a)
-    A.sort(key=lambda a: (-round(a['p'] if a['p'] is not None else -1, 1), -a['ad']))
-    fam = collections.Counter(); famw = collections.Counter()
-    for x in sales:
-        if x[1] <= day:
-            famw[x[3]] += 1
-            if x[1] == day: fam[x[3]] += 1
-    dl = '%s %d Dec' % (DN[asof.weekday()], day)
-    t = ['🎯 iPhone WK51 — %s%s' % (dl, ' (ณ %s น.)' % asof.strftime('%H:%M') if live else ''), 'WW', '',
-         '🗓 วันนี้', 'Target %s | Actual %s | %%Ach %s | Gap %s' % (f0(o['td']), f0(o['ad']), fp(pct(o['ad'], o['td'])), sg(o['ad'] - o['td'])),
-         'No Sale %d/%d ร้าน' % (o['nos'], o['n']), '',
-         '📊 WK51 (WTD)', 'Target WK51 %s | Actual %s (%s)' % (f0(o['tw']), f0(o['aw']), fp(pct(o['aw'], o['tw']))),
-         'Target ถึงวันที่ %s | %%Ach %s | Gap %s' % (f0(o['ttw']), fp(pct(o['aw'], o['ttw'])), sg(o['aw'] - o['ttw']))]
-    left = 20 - day + (1 - frac if live else 0)
-    if left > 0:
-        t.append('ต้องขายเฉลี่ย %s เครื่อง/วัน' % f0(-(-max(0, o['tw'] - o['aw']) // left)))
-    t += ['', '📅 MTD Dec', 'Actual %s / Target ถึงวันที่ %s (%s)' % (f0(o['am']), f0(o['ttm']), fp(pct(o['am'], o['ttm']))), '',
-          '📱 By Model (วันนี้ / WTD)'] + ['%s %d / %d' % (FAM[f], fam[f], famw[f]) for f in range(len(FAM)) if famw[f]]
-    ln = lambda a: '%s %s (%d/%s)' % (a['key'], fp(a['p']), a['ad'], f0(a['td']))
-    t += ['', '▲ TOP 3 Area (%ACH Day)'] + ['%s %s' % (m, ln(a)) for m, a in zip(['🥇', '🥈', '🥉'], A[:3])]
-    t += ['', '▼ BOTTOM 3 Area (%ACH Day)'] + ['🔻 ' + ln(a) for a in A[::-1][:3]]
+    ad = collections.Counter(x[0] for x in sales if x[1] == day)
+    def grp(key):
+        g = collections.OrderedDict()
+        for i, s in enumerate(S):
+            a = g.setdefault(s[key], {'key': s[key], 'td': 0, 'ad': 0})
+            a['td'] += s[11][k]; a['ad'] += ad[i]
+        for a in g.values(): a['p'] = pct(a['ad'], a['td'])
+        return list(g.values())
+    td = sum(s[11][k] for s in S); tot = sum(ad.values())
+    regs = sorted(grp(2), key=lambda a: -(a['p'] if a['p'] is not None else -1))
+    A = sorted(grp(3), key=lambda a: (-round(a['p'] if a['p'] is not None else -1, 1), -a['ad']))
+    n = len(A)
+    ar = lambda a: '%s %s/%s = %s' % (a['key'], f0(a['ad']), f0(a['td']), fp(a['p']))
+    tm = D.get('dayLast', {}).get(day) or asof.strftime('%H:%M')
+    t = ['iPhone WK51 (14–20 Dec) — %s %d Dec' % (DN[asof.weekday()], day),
+         'Data as of %02d/12 %s น. · WK51' % (day, tm), '',
+         '🎯 วันนี้: Target %s · Actual %s' % (f0(td), f0(tot)),
+         '%%Ach Day %s · Gap %s' % (fp(pct(tot, td)), sg(tot - td)), '', '',
+         '📍 Region (วันนี้)'] + ['%s: %s / %s = %s' % (g['key'], f0(g['ad']), f0(g['td']), fp(g['p'])) for g in regs]
+    t += ['', '▲ TOP 3 Area (%Ach Day)'] + ['%d. %s' % (i + 1, ar(a)) for i, a in enumerate(A[:3])]
+    t += ['', '▼ BOTTOM 3 Area (%Ach Day)'] + ['%d. %s' % (n - i, ar(a)) for i, a in enumerate(A[::-1][:3])]
+    fam = collections.Counter(x[3] for x in sales if x[1] == day)
+    t += ['', '📦 By Model (วันนี้)'] + ['iPhone %s: %d' % (FAM[f].replace('N- อื่นๆ', 'อื่นๆ'), c) for f, c in sorted(fam.items(), key=lambda kv: (-kv[1], kv[0]))]
     return '\n'.join(t)
 
 

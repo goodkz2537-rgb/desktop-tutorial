@@ -143,12 +143,19 @@ function shopT(rows){
   $('t-shop').innerHTML=`<table><thead><tr>${SC.map(([c,l,g])=>`<th class="s ${g}" data-k="${c}">${l}${st.sk===c?(st.sd<0?' ▼':' ▲'):''}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr><td class="l" title="${esc(x.code)}">${esc(x.shop)}</td>${SC.slice(1).map(([c,,g])=>`<td class="${g==='l'?'l':''}">${v(x,c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function lineText(o,areas,ms){
-  const r=rankSort(areas),lab=st.rank==='day'?'%ACH Day':'%ACH WTD';
-  const scope=isAll()?'WW':[st.region,st.area,st.type].filter(Boolean).join(' · ');
-  const ln=a=>`${a.key} ${fp(st.rank==='day'?a.p_d:a.p_w)} (${f0(st.rank==='day'?a.ad:a.aw)}/${f0(st.rank==='day'?a.td:a.ttw)})`;
-  let t=`🎯 iPhone WK51 — ${dLabel(st.day)}${live()?` (ณ ${D.asof.slice(11)} น.)`:''}\n${scope}\n\n🗓 วันนี้\nTarget ${f0(o.td)} | Actual ${f0(o.ad)} | %Ach ${fp(o.p_d)} | Gap ${sgt(o.gap_d)}\n`+`No Sale ${o.nos}/${o.n} ร้าน\n\n📊 WK51 (WTD)\nTarget WK51 ${f0(o.tw)} | Actual ${f0(o.aw)} (${fp(o.p_wk)})\nTarget ถึงวันที่ ${f0(o.ttw)} | %Ach ${fp(o.p_w)} | Gap ${sgt(o.gap_w)}\nต้องขายเฉลี่ย ${f0(Math.ceil(o.need))} เครื่อง/วัน\n\n📅 MTD Dec\nActual ${f0(o.am)} / Target ถึงวันที่ ${f0(o.ttm)} (${fp(o.p_m)})\n\n📱 By Model (วันนี้ / WTD)\n`+ms.filter(m=>m.w).map(m=>`${m.nm} ${m.d} / ${m.w}`).join('\n');
-  if(r.length>1){t+=`\n\n▲ TOP 3 Area (${lab})\n`+r.slice(0,3).map((a,i)=>`${['🥇','🥈','🥉'][i]} ${ln(a)}`).join('\n');
-    if(r.length>=6)t+=`\n\n▼ BOTTOM 3 Area (${lab})\n`+r.slice(-3).reverse().map(a=>`🔻 ${ln(a)}`).join('\n');}
+  const pd=a=>a.td>0?a.ad/a.td*100:null;
+  const r=areas.slice().sort((x,y)=>Math.round(((pd(y)??-1))*10)-Math.round(((pd(x)??-1))*10)||y.ad-x.ad),n=r.length;
+  const scope=isAll()?'':' · '+[st.region,st.area,st.type].filter(Boolean).join(' · ');
+  const tm=(D.dayLast&&D.dayLast[st.day])||D.asof.slice(11);
+  const regs=group(filt(),'region').sort((x,y)=>(pd(y)??-1)-(pd(x)??-1));
+  const ar=a=>`${a.key} ${f0(a.ad)}/${f0(a.td)} = ${fp(pd(a))}`;
+  let t=`iPhone WK51 (14–20 Dec) — ${dLabel(st.day)}\nData as of ${String(st.day).padStart(2,'0')}/12 ${tm} น. · WK51${scope}\n\n`+
+    `🎯 วันนี้: Target ${f0(o.td)} · Actual ${f0(o.ad)}\n%Ach Day ${fp(o.p_d)} · Gap ${sgt(o.gap_d)}\n\n\n`+
+    `📍 Region (วันนี้)\n`+regs.map(g=>`${g.key}: ${f0(g.ad)} / ${f0(g.td)} = ${fp(pd(g))}`).join('\n');
+  if(n>1){t+=`\n\n▲ TOP 3 Area (%Ach Day)\n`+r.slice(0,3).map((a,i)=>`${i+1}. ${ar(a)}`).join('\n');
+    if(n>=6)t+=`\n\n▼ BOTTOM 3 Area (%Ach Day)\n`+r.slice(-3).reverse().map((a,i)=>`${n-i}. ${ar(a)}`).join('\n');}
+  const md=ms.filter(m=>m.d>0).sort((x,y)=>y.d-x.d||x.i-y.i);
+  t+=`\n\n📦 By Model (วันนี้)\n`+(md.length?md.map(m=>`iPhone ${m.nm.replace('N- อื่นๆ','อื่นๆ')}: ${m.d}`).join('\n'):'ยังไม่มียอด');
   $('ltext').textContent=t;
 }
 function render(){
