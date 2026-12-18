@@ -1,14 +1,21 @@
-# Builds device_sales.json from the daily_sales export (aggregated per shop/day/material)
-# and MAT_DATA MASTER: CUSTOM_CATEGORY 'APPLE IPHONE' -> iphone, 'INTER BRAND' -> interbrand.
+# Builds device_sales.json from the daily_sales export (summed per shop/day/material by tsm_aggregate.js)
+# and MAT_DATA: CUSTOM_CATEGORY 'APPLE IPHONE' -> iphone, 'INTER BRAND' -> interbrand.
+# Usage: python3 device_build.py AGG_TXT MAP OUT_JSON "PULLED_AT"
+#   MAP is data/mat_device_map.json, or a MAT_DATA .xlsx (sheet MASTER, needs python-calamine).
 import json, sys
-from python_calamine import CalamineWorkbook
 agg_file, mat_file, out_file, pulled_at = sys.argv[1:5]
-rows = CalamineWorkbook.from_path(mat_file).get_sheet_by_name('MASTER').to_python()
-cat = {str(r[0]).split('.')[0]: r[6] for r in rows[1:]}
+if mat_file.endswith('.json'):
+    cat = json.load(open(mat_file, encoding='utf-8'))['map']
+else:
+    from python_calamine import CalamineWorkbook
+    rows = CalamineWorkbook.from_path(mat_file).get_sheet_by_name('MASTER').to_python()
+    cat = {str(r[0]).split('.')[0]: r[6] for r in rows[1:]}
 codes = {c[-4:]: c for c in ['80100925','80101706','80101340','80101707','80101708','80101341','80101123','80101350',
          '80101066','80101418','80101632','80100805','80101070','80101709','80101296','80101071','80100481']}
 out = {}
 for e in open(agg_file).read().strip().split(';'):
+    if not e.strip():
+        continue
     s4, day, mat, status, qty = e.split()
     if status != 'PY':  # keep paid, billed lines only
         continue

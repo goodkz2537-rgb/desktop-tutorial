@@ -27,7 +27,9 @@ python3 site/build_site.py --post site/raw/post_sheet.json --tol site/raw/tol_sh
 | `dashboard/htmltoimage.js` | [html-to-image](https://github.com/bubkoo/html-to-image) 1.11.13 (MIT), used by the "save picture for LINE" button. |
 | `data/Target_Post_Tol_Dev_3_Day_Fri-Sun.xlsx` | Original target workbook. |
 | `data/targets.json` | Per-shop 3-day targets taken from the workbook. |
-| `data/daily_sales_agg_2026-12-18.txt` | TSM daily_sales export, summed per shop, day and material code (no staff names or serials). |
+| `data/daily_sales_agg.txt` | Latest TSM daily_sales export, summed per shop, day and material code (no staff names or serials). |
+| `data/mat_device_map.json` | Material codes of MAT_DATA (sheet MASTER) whose CUSTOM_CATEGORY is APPLE IPHONE or INTER BRAND. |
+| `RUNBOOK.md` | Steps of the scheduled pull at 12/14/16/18/20/21:00. |
 | `data/device_sales.json` | iPhone and Interbrand units per shop and day, built from the file above. |
 | `scripts/device_build.py` | Builds `device_sales.json` from the daily_sales summary and MAT_DATA. |
 
@@ -54,7 +56,7 @@ python3 site/build_site.py --post site/raw/post_sheet.json --tol site/raw/tol_sh
 ## Rebuild Device sales
 
 ```
-python3 scripts/device_build.py data/daily_sales_agg_2026-12-18.txt MAT_DATA1.xlsx data/device_sales.json "2026-12-18 13:41 (UTC+7)"
+python3 scripts/device_build.py data/daily_sales_agg.txt data/mat_device_map.json data/device_sales.json "2026-12-18 13:41 (UTC+7)"
 ```
 
-`MAT_DATA1.xlsx` is not in this repo; use your local copy. The script needs `python-calamine` (`pip install python-calamine`).
+A MAT_DATA .xlsx can be given instead of the map (needs `pip install python-calamine`).
