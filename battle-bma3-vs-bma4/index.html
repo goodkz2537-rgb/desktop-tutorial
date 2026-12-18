@@ -95,7 +95,21 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 .bt .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:#111;color:#FFD400;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px;border:4px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 
 .bt .sec{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
-.bt .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:3px solid;border-image:linear-gradient(90deg,var(--red) 50%,var(--blue) 50%) 1;padding-bottom:6px}
+.bt .sec-head{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;background:var(--band,#333);color:#fff;border-radius:12px;padding:10px 16px}
+.bt .sec-head h2{color:#fff;white-space:nowrap;flex:none}
+.bt .sec-head .muted,.bt .stamp,.bt .ac-name{white-space:nowrap}
+.bt .sec.capturing .tw{overflow:visible}
+.bt .sec.capturing .sec-meta{flex-wrap:nowrap}
+.bt .sec.capturing .sec-head .muted{display:none}
+.bt .sec-head .muted{color:rgba(255,255,255,.85)}
+.bt #sec-post{--band:#F57C00} .bt #sec-tol{--band:#00A3E0} .bt #sec-dev{--band:#111111}
+.bt #line .sec-head{--band:#06C755}
+.bt .sec-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bt .cap{display:flex;align-items:center;gap:8px}
+.bt .cap .btn{background:#fff;color:#111;padding:6px 12px;font-size:13px}
+.bt .cap .status{color:rgba(255,255,255,.9)}
+.bt .stamp{font-size:13px;color:rgba(255,255,255,.85)}
+.bt .sec.capturing{--color-fg:#1a1a1a;--color-fg-muted:#666666;--color-panel:#ffffff;--color-border-line:#e3e3e6;--cds-chart-grid:#ececef;background:#f6f6f7;padding:14px;color:#1a1a1a}
 .bt .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:var(--cds-gap-md);min-height:160px}
 .bt .ac{border-top:6px solid}
 .bt .ac-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -195,7 +209,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
   </div>
 
   <section class="sec" id="sec-post">
-    <div class="sec-head"><h2>📱 Postpay</h2><span class="muted">ยอดขาย (บาท) · Target = Target/วัน × 3</span></div>
+    <div class="sec-head"><h2>📱 Postpay</h2><div class="sec-meta"><span class="muted">ยอดขาย (บาท) · Target = Target/วัน × 3</span><span class="stamp" data-draw="stamp"></span><div class="cap no-cap" data-draw="captool" data-target="sec-post" data-name="Postpay"></div></div></div>
     <div class="cmp" id="cmp-post" data-embeddable data-draw="cmp" data-product="post" data-source="area_sum"></div>
     <div class="tw" id="tbl-post">
       <table data-source="shop_sum" data-row-key="shop_code">
@@ -206,7 +220,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
   </section>
 
   <section class="sec" id="sec-tol">
-    <div class="sec-head"><h2>🌐 True Online</h2><span class="muted">จำนวน Register (ราย)</span></div>
+    <div class="sec-head"><h2>🌐 True Online</h2><div class="sec-meta"><span class="muted">จำนวน Register (ราย)</span><span class="stamp" data-draw="stamp"></span><div class="cap no-cap" data-draw="captool" data-target="sec-tol" data-name="True Online"></div></div></div>
     <div class="cmp" id="cmp-tol" data-embeddable data-draw="cmp" data-product="tol" data-source="area_sum"></div>
     <div class="tw" id="tbl-tol">
       <table data-source="shop_sum" data-row-key="shop_code">
@@ -217,7 +231,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
   </section>
 
   <section class="sec" id="sec-dev">
-    <div class="sec-head"><h2>📦 Device</h2><span class="muted">จำนวนเครื่อง · iPhone + Interbrand · อัปเดตเมื่อดึงไฟล์ daily_sales</span></div>
+    <div class="sec-head"><h2>📦 Device</h2><div class="sec-meta"><span class="muted">จำนวนเครื่อง · iPhone + Interbrand · อัปเดตเมื่อดึงไฟล์ daily_sales</span><span class="stamp" data-draw="stamp"></span><div class="cap no-cap" data-draw="captool" data-target="sec-dev" data-name="Device"></div></div></div>
     <p class="wait" data-draw="devwait"></p>
     <div class="cmp" id="cmp-dev" data-embeddable data-draw="cmp" data-product="dev" data-source="area_sum"></div>
     <div class="tw" id="tbl-dev">
@@ -480,10 +494,49 @@ dash.draw('rows', (el) => {
   });
 });
 
+dash.draw('stamp', (el) => { el.textContent = 'ข้อมูล ณ ' + dayLabel(BT.day === 'all' ? 'all' : BT.day).replace(' 2026', '') + ' ' + nowTxt(); });
+
+// Capture one product section as a PNG for LINE
+window.BT.capture = async (id) => {
+  const sec = document.getElementById(id);
+  if (!sec || !window.htmlToImage) throw new Error('no capture');
+  sec.classList.add('capturing');
+  const tw = sec.querySelector('table');
+  const need = Math.max(sec.offsetWidth, (tw ? tw.scrollWidth : 0) + 30);
+  sec.style.width = need + 'px';
+  try {
+    return await window.htmlToImage.toBlob(sec, {pixelRatio: 2, backgroundColor: '#f6f6f7', cacheBust: false,
+      filter: (n) => !(n.classList && n.classList.contains('no-cap'))});
+  } finally { sec.classList.remove('capturing'); sec.style.width = ''; }
+};
+dash.draw('captool', {
+  mount: (el) => {
+    const b = mk('button', 'btn', '📸 แคปส่ง LINE'); b.type = 'button';
+    const st = mk('span', 'status');
+    b.addEventListener('click', async () => {
+      st.textContent = 'กำลังสร้างรูป…';
+      try {
+        const blob = await BT.capture(el.dataset.target);
+        let copied = false;
+        try { await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]); copied = true; } catch (e) {}
+        const dl = await claude.use('downloads');
+        if (dl) {
+          try { await dl.save({filename: 'Battle-' + el.dataset.name.replace(/\s+/g, '') + '-' + (BT.day === 'all' ? '18-20' : BT.day) + 'Dec.png', data: blob}); st.textContent = copied ? 'บันทึกและคัดลอกรูปแล้ว' : 'บันทึกรูปแล้ว'; return; }
+          catch (e) { if (!copied) { st.textContent = e && e.code === 'declined' ? 'ยกเลิกการบันทึก' : 'บันทึกรูปไม่สำเร็จ'; return; } }
+        }
+        st.textContent = copied ? 'คัดลอกรูปแล้ว วางใน LINE ได้เลย' : 'สร้างรูปไม่สำเร็จ';
+      } catch (e) { st.textContent = 'สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง'; }
+    });
+    el.append(b, st);
+    return {};
+  },
+  update: () => {}
+});
+
 // LINE: day picker
 for (const sel of document.querySelectorAll('#line-day')) {
   sel.value = BT.day;
-  sel.addEventListener('change', () => { BT.day = sel.value; dash.draw('linecard'); dash.draw('linetext'); });
+  sel.addEventListener('change', () => { BT.day = sel.value; dash.draw('linecard'); dash.draw('linetext'); dash.draw('stamp'); });
 }
 
 const dayLabel = (d) => ({18: 'ศุกร์ 18 ธ.ค. 2026', 19: 'เสาร์ 19 ธ.ค. 2026', 20: 'อาทิตย์ 20 ธ.ค. 2026', all: 'สะสม 18–20 ธ.ค. 2026'})[d];
