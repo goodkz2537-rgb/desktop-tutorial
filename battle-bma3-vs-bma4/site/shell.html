@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle 3 Day · BMA III vs BMA IV</title>
+<script src="dashboard/d3.min.js"></script>
+<style>
+:root{--font-anthropic-sans:system-ui,-apple-system,'Segoe UI',sans-serif;--color-fg:#1a1a1a;--color-fg-muted:#666;--color-bg:#f6f6f7;--color-panel:#fff;--color-border-line:#e3e3e6;--color-ok:#12A150;--color-warn:#E08A00;--color-bad:#E4002B;
+  --cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:20px;--cds-font-size-title:28px;--cds-font-weight-medium:500;
+  --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:16px;--cds-gap-xl:24px;--cds-pad-lg:16px;--cds-radius:12px;--cds-chart-grid:#ececef}
+@media (prefers-color-scheme:dark){:root{--color-fg:#f2f2f2;--color-fg-muted:#a5a5ab;--color-bg:#151517;--color-panel:#1f1f22;--color-border-line:#33333a;--cds-chart-grid:#2c2c31}}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
+#dash-root{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
+.updated{font-family:'Sarabun',sans-serif;font-size:13px;color:var(--color-fg-muted);margin:0 0 12px}
+</style>
+<script>
+/* Small stand-in for the Claude dashboard runtime, so the same page runs as a static site. */
+(function () {
+  const RAW = window.__RAW__ = __DATA__;
+  const loaders = {}, calcs = {}, draws = [], onData = [], cache = {}, mounts = new WeakMap();
+  function data(id) {
+    if (cache[id]) return cache[id];
+    if (calcs[id]) { const c = calcs[id]; return cache[id] = {status: 'ok', data: c.fn(...c.inputs.map((i) => data(i).data))}; }
+    let v = RAW.sources[id];
+    if (v === undefined) return {status: 'missing', data: []};
+    if (loaders[id]) { const r = loaders[id].fn({answer: v, items: [v]}); v = Array.isArray(r) ? r : (r.rows || r.data); }
+    return cache[id] = {status: 'ok', data: v};
+  }
+  function run(name, fn) {
+    for (const el of document.querySelectorAll('[data-draw="' + name + '"]')) {
+      if (typeof fn === 'function') { fn(el); continue; }
+      let m = mounts.get(el);
+      if (!m) { el.replaceChildren(); m = {made: fn.mount ? fn.mount(el) : undefined}; mounts.set(el, m); }
+      if (fn.update) fn.update(el, m.made);
+    }
+  }
+  function runAll() { onData.forEach((f) => f()); for (const [n, f] of draws) run(n, f); }
+  window.dash = {
+    loader: (id, o) => { loaders[id] = o; }, calc: (id, o) => { calcs[id] = o; }, data,
+    onData: (f) => { onData.push(f); }, colors: ['#E4002B', '#0057D9'],
+    draw: (name, fn) => { if (fn === undefined) { const d = draws.find((x) => x[0] === name); if (d) run(name, d[1]); return; } draws.push([name, fn]); },
+    params: () => ({}), setParams() {}, resetParams() {}, setLink() {}, refresh() {}
+  };
+  window.claude = {use: async (n) => n !== 'downloads' ? null : {save: async ({filename, data: d}) => {
+    const u = URL.createObjectURL(d instanceof Blob ? d : new Blob([d])); const a = document.createElement('a');
+    a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); return {status: 'saved'};
+  }}};
+  window.__BUILT_HHMM = RAW.builtHHMM;
+  document.addEventListener('DOMContentLoaded', () => {
+    for (const e of document.querySelectorAll('.dash-skeleton')) e.classList.remove('dash-skeleton');
+    let t; runAll(); window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(runAll, 150); });
+  });
+})();
+</script>
+</head>
+<body>
+<div id="dash-root">
+<p class="updated">ข้อมูล ณ __BUILT__ · Postpay / True Online จาก Google Sheets · Device จาก TSM daily_sales</p>
+__DASHBOARD__
+</div>
+</body>
+</html>

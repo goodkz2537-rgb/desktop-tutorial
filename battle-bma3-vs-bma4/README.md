@@ -2,7 +2,21 @@
 
 Dashboard for the Fri–Sun 18–20 Dec 2026 battle between BMA III - North East and BMA IV - South East, across three products: Postpay, True Online and Device.
 
-Live dashboard (Claude artifact): https://claude.ai/artifact/BzwqahMZE8nP2VU3hHKx5p
+- Web page (GitHub Pages, a snapshot rebuilt on each update): https://goodkz2537-rgb.github.io/desktop-tutorial/battle-bma3-vs-bma4/
+- Live dashboard (Claude artifact): https://claude.ai/artifact/BzwqahMZE8nP2VU3hHKx5p
+
+## Update the web page
+
+1. Pull `'8 DAY'!A1:AD100` and `'Dashbroad 8day Ranking'!A1:AD100` from the two Google Sheets into `site/raw/post_sheet.json` and `site/raw/tol_sheet.json`. `site/raw/` is not committed.
+2. Rebuild `data/device_sales.json` with `scripts/device_build.py` (see below).
+3. Build the page, then commit and push:
+
+```
+python3 site/build_site.py --post site/raw/post_sheet.json --tol site/raw/tol_sheet.json \
+    --targets data/targets.json --device data/device_sales.json --built "2026-12-18 13:50"
+```
+
+`index.html` is `dashboard/index.html` run through a small stand-in for the Claude dashboard runtime (`site/shell.html`), with the data written into the page. Only the BMA III and BMA IV shop rows are kept. d3 7.9.0 and the Sarabun font (OFL) are in `dashboard/`.
 
 ## Folders
 
