@@ -28,7 +28,7 @@ python3 site/build_site.py --post site/raw/post_sheet.json --tol site/raw/tol_sh
 | `data/Target_Post_Tol_Dev_3_Day_Fri-Sun.xlsx` | Original target workbook. |
 | `data/targets.json` | Per-shop 3-day targets taken from the workbook. |
 | `data/daily_sales_agg.txt` | Latest TSM daily_sales export, summed per shop, day and material code (no staff names or serials). |
-| `data/mat_device_map.json` | Material codes of MAT_DATA (sheet MASTER) whose CUSTOM_CATEGORY is APPLE IPHONE or INTER BRAND. |
+| `data/mat_device_map.json` | Material codes of MAT_DATA (sheet MASTER) whose CUSTOM_CATEGORY is APPLE IPHONE, INTER BRAND or APPLE IPAD. |
 | `RUNBOOK.md` | Steps of the scheduled pull at 12/14/16/18/20/21:00. |
 | `data/device_sales.json` | iPhone and Interbrand units per shop and day, built from the file above. |
 | `scripts/device_build.py` | Builds `device_sales.json` from the daily_sales summary and MAT_DATA. |
@@ -40,7 +40,8 @@ python3 site/build_site.py --post site/raw/post_sheet.json --tol site/raw/tol_sh
 - **Device:** TSM daily_sales report (company 1003 Wire & Wireless, 18–20/12/2026). Units are classified with MAT_DATA, sheet MASTER, column `CUSTOM_CATEGORY`:
   - `APPLE IPHONE` counts as iPhone.
   - `INTER BRAND` counts as Interbrand, tablets included.
-  - Everything else is left out: SIM cards, accessories, iPad and premium items.
+  - `APPLE IPAD` counts as iPad. It is shown in its own column and in the LINE text, but it is not part of Device Actual or %Ach, because the target workbook has no iPad target.
+  - Everything else is left out: SIM cards, accessories, gadgets and premium items.
 - **Targets:**
   - **Postpay:** Target/day × 3. The workbook's "TARGET FRI-SUN" column holds the 7-day figure.
   - **True Online:** the workbook's "TARGET FRI-SUN (3 DAY)" column.
@@ -51,7 +52,7 @@ python3 site/build_site.py --post site/raw/post_sheet.json --tol site/raw/tol_sh
 - **%Ach:** Actual ÷ 3-day target.
 - **Product winner:** the area with the higher %Ach.
 - **Overall score:** the average %Ach of the products that have sales data.
-- **Top / Bottom 3 shops:** ranked by %Ach among shops that have a target. When %Ach is tied, the shop with the larger target ranks lower.
+- **Top / Bottom 3 shops:** ranked by %Ach among shops that have a target. When %Ach is tied, the shop with the larger target ranks lower, then by shop name.
 
 ## Rebuild Device sales
 
