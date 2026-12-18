@@ -1,1 +1,5 @@
 site/raw/
+local/.venv/
+local/profile/
+local/*.log
+local/last_line.txt
