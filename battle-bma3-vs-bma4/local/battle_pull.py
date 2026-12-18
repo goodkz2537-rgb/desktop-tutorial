@@ -50,14 +50,32 @@ def browser(p, headless):
 def login(p):
     ctx = browser(p, headless=False)
     pg = ctx.pages[0] if ctx.pages else ctx.new_page()
-    pg.goto('https://docs.google.com/spreadsheets/d/%s/edit#gid=%s' % SHEETS['post'])
+    try:
+        pg.goto('https://docs.google.com/spreadsheets/d/%s/edit#gid=%s' % SHEETS['post'])
+    except Exception as e:
+        print('Google:', str(e).splitlines()[0])
     pg2 = ctx.new_page()
-    pg2.goto(TSM_HOME)
-    print('\n>>> ล็อกอิน Google (แท็บแรก) และ TSM (แท็บที่สอง) ในหน้าต่าง Chrome ที่เพิ่งเปิดขึ้นมา')
-    print('>>> เมื่อเห็นหน้าชีตและหน้า TSM ครบแล้ว กลับมาที่หน้าต่างนี้แล้วกด Enter')
+    print('\n>>> ในหน้าต่าง Chrome ที่เพิ่งเปิด:')
+    print('>>> 1) แท็บแรก: ล็อกอิน Google จนเห็นหน้าชีต')
+    print('>>> 2) แท็บที่สอง: พิมพ์ในช่องที่อยู่ด้านบนเองว่า  tsm.true.th/TSM-Lite/index2.zul  แล้วกด Enter')
+    print('>>>    ถ้า Chrome ถามขออนุญาต (เช่น เข้าถึงอุปกรณ์ในเครือข่าย) ให้กด Allow แล้วล็อกอิน TSM จนเห็นเมนู')
+    print('>>> 3) กลับมาที่หน้าต่างนี้แล้วกด Enter')
     input()
+    ok = {}
+    for name, url in (('TSM', INV_PAGE), ('Google', 'https://docs.google.com/spreadsheets/d/%s/export?format=csv&gid=%s' % SHEETS['post'])):
+        try:
+            if name == 'Google':
+                r = ctx.request.get(url, timeout=60000); ok[name] = r.ok and not r.text().lstrip().startswith('<')
+            else:
+                pg2.goto(url, timeout=60000); ok[name] = 'inv.true.th' in pg2.url
+        except Exception as e:
+            ok[name] = False; print(name, 'ERR', str(e).splitlines()[0][:150])
     ctx.close()
-    print('บันทึกการล็อกอินแล้ว รอบต่อไปจะทำงานเองโดยไม่เปิดหน้าต่าง')
+    for k, v in ok.items():
+        print('%s: %s' % (k, 'ใช้ได้' if v else 'ยังใช้ไม่ได้'))
+    open(os.path.join(HERE, 'login_result.txt'), 'w').write(json.dumps(ok))
+    if not all(ok.values()):
+        raise SystemExit('ล็อกอินยังไม่ครบ')
 
 
 def pull_sheet(ctx, key):

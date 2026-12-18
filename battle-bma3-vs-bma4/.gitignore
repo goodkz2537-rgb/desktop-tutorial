@@ -4,3 +4,4 @@ local/profile/
 local/*.log
 local/last_line.txt
 local/setup_result.txt
+local/login_result.txt
