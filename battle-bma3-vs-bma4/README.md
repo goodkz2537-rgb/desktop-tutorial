@@ -40,7 +40,7 @@ python3 site/build_site.py --post site/raw/post_sheet.json --tol site/raw/tol_sh
 - **Device:** TSM daily_sales report (company 1003 Wire & Wireless, 18–20/12/2026). Units are classified with MAT_DATA, sheet MASTER, column `CUSTOM_CATEGORY`:
   - `APPLE IPHONE` counts as iPhone.
   - `INTER BRAND` counts as Interbrand, tablets included.
-  - `APPLE IPAD` counts as iPad. It is shown in its own column and in the LINE text, but it is not part of Device Actual or %Ach, because the target workbook has no iPad target.
+  - `APPLE IPAD` counts as iPad. It has its own column and counts toward Device Actual and %Ach (user's call, 18 Dec). The target stays iPhone + Interbrand, because the target workbook has no iPad target.
   - Everything else is left out: SIM cards, accessories, gadgets and premium items.
 - **Targets:**
   - **Postpay:** Target/day × 3. The workbook's "TARGET FRI-SUN" column holds the 7-day figure.

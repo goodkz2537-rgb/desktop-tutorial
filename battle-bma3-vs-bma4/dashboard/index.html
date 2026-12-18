@@ -174,7 +174,7 @@
   </section>
 
   <section class="sec" id="sec-dev">
-    <div class="sec-head"><h2>📦 Device</h2><div class="sec-meta"><span class="muted">จำนวนเครื่อง · iPhone + Interbrand (iPad แสดงแยก ไม่นับใน %Ach) · อัปเดตเมื่อดึงไฟล์ daily_sales</span><span class="stamp" data-draw="stamp"></span><div class="cap no-cap" data-draw="captool" data-target="sec-dev" data-name="Device"></div></div></div>
+    <div class="sec-head"><h2>📦 Device</h2><div class="sec-meta"><span class="muted">จำนวนเครื่อง · iPhone + Interbrand + iPad (นับรวมใน Actual / %Ach) · อัปเดตเมื่อดึงไฟล์ daily_sales</span><span class="stamp" data-draw="stamp"></span><div class="cap no-cap" data-draw="captool" data-target="sec-dev" data-name="Device"></div></div></div>
     <p class="wait" data-draw="devwait"></p>
     <div class="cmp" id="cmp-dev" data-embeddable data-draw="cmp" data-product="dev" data-source="area_sum"></div>
     <div class="tw" id="tbl-dev">
@@ -211,7 +211,7 @@
   <details id="notes">
     <summary class="muted">วิธีคิดคะแนน</summary>
     <p class="muted">%Ach = Actual ÷ Target 3 วัน. Area ที่ %Ach สูงกว่าชนะ Product นั้น. คะแนนรวม = ค่าเฉลี่ย %Ach ของ Product ที่มียอดแล้ว. Top / Bottom 3 จัดอันดับจาก %Ach ของร้านที่มี Target (ร้านที่ %Ach เท่ากัน ร้านที่ Target สูงกว่าอยู่ล่าง ถ้ายังเท่ากันเรียงตามชื่อร้าน).</p>
-    <p class="muted">Postpay และ True Online ดึงสดจาก Google Sheets. Device มาจาก daily_sales (TSM) แยก iPhone (APPLE IPHONE) กับ Interbrand (INTER BRAND) ตาม MAT_DATA. *iPad (APPLE IPAD) นับยอดแสดงแยก แต่ไม่รวมใน Actual / %Ach เพราะไฟล์ Target ไม่มีเป้า iPad. Target จากไฟล์ Target_Post_Tol_Dev_3_Day_Fri-Sun; Postpay ใช้ Target/วัน × 3.</p>
+    <p class="muted">Postpay และ True Online ดึงสดจาก Google Sheets. Device มาจาก daily_sales (TSM) แยก iPhone (APPLE IPHONE) กับ Interbrand (INTER BRAND) ตาม MAT_DATA. *iPad (APPLE IPAD) นับรวมใน Actual / %Ach ด้วย แต่ Target ยังเป็น iPhone + Interbrand เพราะไฟล์ Target ไม่มีเป้า iPad. Target จากไฟล์ Target_Post_Tol_Dev_3_Day_Fri-Sun; Postpay ใช้ Target/วัน × 3.</p>
   </details>
 </div>
 
@@ -254,7 +254,7 @@ dash.calc('shop_sum', {
     const D = {};
     for (const r of device || []) {
       const k = String(r.shop_code); const d = D[k] || (D[k] = {iphone: 0, inter: 0, ipad: 0, 18: 0, 19: 0, 20: 0});
-      const day = +String(r.date).slice(-2); const q = (+r.iphone || 0) + (+r.interbrand || 0);
+      const day = +String(r.date).slice(-2); const q = (+r.iphone || 0) + (+r.interbrand || 0) + (+r.ipad || 0);
       d.iphone += +r.iphone || 0; d.inter += +r.interbrand || 0; d.ipad += +r.ipad || 0; if (d[day] != null) d[day] += q;
     }
     const pct = (a, t) => (t > 0 && a != null ? Math.round(a / t * 1000) / 10 : null);
@@ -264,7 +264,7 @@ dash.calc('shop_sum', {
       const tol_a = (o.d18 || 0) + (o.d19 || 0) + (o.d20 || 0);
       const iphone_t = Math.round(+t.iphone_target || 0), inter_t = Math.round(+t.interbrand_target || 0);
       const dev_t = iphone_t + inter_t;
-      const dev_a = hasDev ? d.iphone + d.inter : null;
+      const dev_a = hasDev ? d.iphone + d.inter + d.ipad : null;
       return {
         shop_code: k, shop: t.shop, area: t.area,
         post_td: Math.round(+t.post_target_day || 0), tol_td: Math.round((+t.tol_target || 0) / 3 * 10) / 10, dev_td: Math.round(dev_t / 3 * 10) / 10,
@@ -572,7 +572,7 @@ function lineText() {
     L.push('   สะสม: 🔴 ' + BT.fmt(a.actual) + '/' + BT.fmt(a.target) + ' (' + BT.pct(a.pct) + ')');
     L.push('         🔵 ' + BT.fmt(b.actual) + '/' + BT.fmt(b.target) + ' (' + BT.pct(b.pct) + ')');
     if (p === 'dev' && a.iphone != null) L.push('   iPhone 🔴 ' + BT.fmt(a.iphone) + ' | 🔵 ' + BT.fmt(b.iphone) + ' · Interbrand 🔴 ' + BT.fmt(a.inter) + ' | 🔵 ' + BT.fmt(b.inter));
-    if (p === 'dev' && a.ipad != null) L.push('   iPad (ไม่นับใน %Ach) 🔴 ' + BT.fmt(a.ipad) + ' | 🔵 ' + BT.fmt(b.ipad));
+    if (p === 'dev' && a.ipad != null) L.push('   iPad (รวมใน Actual แล้ว) 🔴 ' + BT.fmt(a.ipad) + ' | 🔵 ' + BT.fmt(b.ipad));
     L.push('   ' + (a.pct > b.pct ? '🔴 BMA III ชนะ' : b.pct > a.pct ? '🔵 BMA IV ชนะ' : 'เสมอ') + ' (ห่าง ' + d3.format('.1f')(Math.abs(a.pct - b.pct)) + ' จุด)');
     const {top, bot} = BT.topBot(sh.data, p);
     const nm = (r, i) => '   ' + (i + 1) + '. ' + (String(r.area).startsWith('BMA III') ? '🔴 ' : '🔵 ') + BT.short(r.shop) + ' ' + BT.pct(r[p + '_pct']);

@@ -1,6 +1,6 @@
 # Builds device_sales.json from the daily_sales export (summed per shop/day/material by tsm_aggregate.js)
 # and MAT_DATA: CUSTOM_CATEGORY 'APPLE IPHONE' -> iphone, 'INTER BRAND' -> interbrand, 'APPLE IPAD' -> ipad.
-# iPad is shown on its own and is not part of the Device target or %Ach.
+# iPad has its own column and counts toward Device Actual and %Ach; the target has no iPad part.
 # Usage: python3 device_build.py AGG_TXT MAP OUT_JSON "PULLED_AT"
 #   MAP is data/mat_device_map.json, or a MAT_DATA .xlsx (sheet MASTER, needs python-calamine).
 import json, sys
