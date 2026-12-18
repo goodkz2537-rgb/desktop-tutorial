@@ -1,0 +1,59 @@
+{
+  "targets": {
+    "title": "Targets 3 วัน (ไฟล์ Target)",
+    "description": "Per-shop 3-day targets for Postpay, True Online and Device from the uploaded target workbook.",
+    "source": {
+      "kind": "file",
+      "url": "/_blob/6137bae35162993fe1642ed5f17ff021",
+      "name": "targets.json",
+      "format": "json"
+    },
+    "updated": {
+      "at": "2026-12-18T06:19:38Z",
+      "by": "Claude"
+    },
+    "fixed": true
+  },
+  "post": {
+    "title": "Postpay sales by shop",
+    "description": "POSTPAID 101 By Shop DEC 26, sheet 8 DAY.",
+    "link": "https://docs.google.com/spreadsheets/d/1fFn-bTNVjoU8ctyTKNqh4NXZaf9vFd2iMjnNnVzKl0U/edit?gid=457438411#gid=457438411",
+    "source": {
+      "kind": "call",
+      "connector": "Google Sheets",
+      "tool": "get_values",
+      "args": {
+        "spreadsheetId": "1fFn-bTNVjoU8ctyTKNqh4NXZaf9vFd2iMjnNnVzKl0U",
+        "range": "'8 DAY'!A1:AD100"
+      }
+    }
+  },
+  "tol": {
+    "title": "True Online registers by shop",
+    "description": "Register True Online By Shop DEC 2026, sheet Dashbroad 8day Ranking.",
+    "link": "https://docs.google.com/spreadsheets/d/13FqWqNdztO_2LZv_2pFyzsFS_r5PkpBmPnre-VlIbEI/edit?gid=885407646#gid=885407646",
+    "source": {
+      "kind": "call",
+      "connector": "Google Sheets",
+      "tool": "get_values",
+      "args": {
+        "spreadsheetId": "13FqWqNdztO_2LZv_2pFyzsFS_r5PkpBmPnre-VlIbEI",
+        "range": "'Dashbroad 8day Ranking'!A1:AD100"
+      }
+    }
+  },
+  "device": {
+    "title": "Device sales (daily_sales)",
+    "description": "iPhone and Interbrand units per shop and day from the daily_sales report; empty until the CSV is supplied.",
+    "source": {
+      "kind": "file",
+      "url": "/_blob/968fd0eae50b13f293b013453cc3e001",
+      "name": "device_sales.json",
+      "format": "json"
+    },
+    "updated": {
+      "at": "2026-12-18T06:19:38Z",
+      "by": "Claude"
+    }
+  }
+}
