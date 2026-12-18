@@ -1,25 +1,28 @@
 #!/bin/bash
 # One-time setup on the Mac: Python packages, Chrome sign-in, and the 12/14/16/18/20/21:00 schedule.
-# Run from Terminal:  bash <path to repo>/battle-bma3-vs-bma4/local/install_mac.sh
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 PLIST="$HOME/Library/LaunchAgents/com.battle.bma.pull.plist"
+PY="$HERE/.venv/bin/python"
 
-echo "== 1/4 Python packages (in $HERE/.venv)"
+echo "== 1/4 ติดตั้ง Python packages (รอสักครู่)"
 python3 -m venv "$HERE/.venv"
 "$HERE/.venv/bin/pip" install -q --upgrade pip playwright
-echo "   uses your installed Google Chrome; no extra browser download"
 
-echo "== 2/4 Sign in once to Google and TSM in the Chrome window that opens"
-"$HERE/.venv/bin/python" "$HERE/battle_pull.py" --login
+echo "== 2/4 ล็อกอิน Google และ TSM (ครั้งเดียว)"
+"$PY" "$HERE/battle_pull.py" --login
 
-echo "== 3/4 Test run now (also lets git ask for your GitHub sign-in once)"
-git -C "$REPO" checkout main
-"$HERE/.venv/bin/python" "$HERE/battle_pull.py" --force
-echo "   LINE text: $HERE/last_line.txt (also copied to the clipboard)"
+echo "== 3/4 ทดลองดึงยอด 1 รอบ"
+"$PY" "$HERE/battle_pull.py" --force --no-push
+echo "   ข้อความ LINE ถูกคัดลอกแล้ว (อยู่ในไฟล์ $HERE/last_line.txt ด้วย)"
+if GIT_TERMINAL_PROMPT=0 git -C "$REPO" push --dry-run origin HEAD:main >/dev/null 2>&1; then
+  echo "   GitHub: push ได้"; PUSH_OK=1
+else
+  echo "   GitHub: ยัง push ไม่ได้ (ยังไม่ได้ล็อกอิน GitHub ในเครื่องนี้) ดึงยอดจะทำงานปกติ แต่หน้าเว็บจะยังไม่อัปเดต"; PUSH_OK=0
+fi
 
-echo "== 4/4 Schedule: 12:00 14:00 16:00 18:00 20:00 21:00"
+echo "== 4/4 ตั้งเวลา 12:00 14:00 16:00 18:00 20:00 21:00"
 mkdir -p "$HOME/Library/LaunchAgents"
 {
 cat <<P1
@@ -28,7 +31,7 @@ cat <<P1
 <plist version="1.0"><dict>
   <key>Label</key><string>com.battle.bma.pull</string>
   <key>ProgramArguments</key><array>
-    <string>$HERE/.venv/bin/python</string><string>$HERE/battle_pull.py</string>
+    <string>$PY</string><string>$HERE/battle_pull.py</string>
   </array>
   <key>WorkingDirectory</key><string>$REPO</string>
   <key>StandardOutPath</key><string>$HERE/launchd.log</string>
@@ -43,4 +46,5 @@ P2
 } > "$PLIST"
 launchctl unload "$PLIST" 2>/dev/null || true
 launchctl load "$PLIST"
-echo "Done. To stop the schedule:  launchctl unload $PLIST"
+echo "ตั้งเวลาเรียบร้อย (หยุดได้ด้วย: launchctl unload $PLIST)"
+echo "PUSH_OK=$PUSH_OK" > "$HERE/setup_result.txt"

@@ -53,11 +53,11 @@ def login(p):
     pg.goto('https://docs.google.com/spreadsheets/d/%s/edit#gid=%s' % SHEETS['post'])
     pg2 = ctx.new_page()
     pg2.goto(TSM_HOME)
-    print('\nSign in to Google (the first tab) and to TSM (the second tab) in the Chrome window that opened.')
-    print('When both show their pages, come back here and press Enter.')
+    print('\n>>> ล็อกอิน Google (แท็บแรก) และ TSM (แท็บที่สอง) ในหน้าต่าง Chrome ที่เพิ่งเปิดขึ้นมา')
+    print('>>> เมื่อเห็นหน้าชีตและหน้า TSM ครบแล้ว กลับมาที่หน้าต่างนี้แล้วกด Enter')
     input()
     ctx.close()
-    print('Saved. From now on, runs work without a window.')
+    print('บันทึกการล็อกอินแล้ว รอบต่อไปจะทำงานเองโดยไม่เปิดหน้าต่าง')
 
 
 def pull_sheet(ctx, key):
@@ -103,7 +103,8 @@ def line_text(ctx, page_path, day):
 
 
 def git(*args):
-    return subprocess.run(['git', '-C', REPO] + list(args), capture_output=True, text=True)
+    env = dict(os.environ, GIT_TERMINAL_PROMPT='0')
+    return subprocess.run(['git', '-C', REPO] + list(args), capture_output=True, text=True, env=env)
 
 
 def main():
