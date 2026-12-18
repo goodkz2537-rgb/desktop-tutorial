@@ -511,21 +511,24 @@ window.BT.capture = async (id) => {
 };
 dash.draw('captool', {
   mount: (el) => {
-    const b = mk('button', 'btn', '📸 แคปส่ง LINE'); b.type = 'button';
+    const b = mk('button', 'btn', '📋 คัดลอกรูป'); b.type = 'button';
     const st = mk('span', 'status');
     b.addEventListener('click', async () => {
       st.textContent = 'กำลังสร้างรูป…';
+      // Copy only. The image promise goes straight into the clipboard item so the click still counts.
+      const made = BT.capture(el.dataset.target);
       try {
-        const blob = await BT.capture(el.dataset.target);
-        let copied = false;
-        try { await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]); copied = true; } catch (e) {}
+        await navigator.clipboard.write([new ClipboardItem({'image/png': made})]);
+        st.textContent = '✅ คัดลอกรูปแล้ว วางใน LINE ได้เลย (Ctrl+V / ⌘V)';
+        return;
+      } catch (e) {}
+      try {
+        const blob = await made;
         const dl = await claude.use('downloads');
-        if (dl) {
-          try { await dl.save({filename: 'Battle-' + el.dataset.name.replace(/\s+/g, '') + '-' + (BT.day === 'all' ? '18-20' : BT.day) + 'Dec.png', data: blob}); st.textContent = copied ? 'บันทึกและคัดลอกรูปแล้ว' : 'บันทึกรูปแล้ว'; return; }
-          catch (e) { if (!copied) { st.textContent = e && e.code === 'declined' ? 'ยกเลิกการบันทึก' : 'บันทึกรูปไม่สำเร็จ'; return; } }
-        }
-        st.textContent = copied ? 'คัดลอกรูปแล้ว วางใน LINE ได้เลย' : 'สร้างรูปไม่สำเร็จ';
-      } catch (e) { st.textContent = 'สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง'; }
+        if (!dl) { st.textContent = 'เบราว์เซอร์นี้ไม่ให้คัดลอกรูป'; return; }
+        await dl.save({filename: 'Battle-' + el.dataset.name.replace(/\s+/g, '') + '-' + (BT.day === 'all' ? '18-20' : BT.day) + 'Dec.png', data: blob});
+        st.textContent = 'เบราว์เซอร์นี้ไม่ให้คัดลอกรูป จึงบันทึกเป็นไฟล์แทน';
+      } catch (e) { st.textContent = e && e.code === 'declined' ? 'คัดลอกไม่ได้ และยกเลิกการบันทึก' : 'สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง'; }
     });
     el.append(b, st);
     return {};
@@ -650,8 +653,8 @@ dash.draw('textactions', {
 
 dash.draw('picactions', {
   mount: (el) => {
-    const save = mk('button', 'btn', '📸 บันทึกรูป PNG'); save.type = 'button';
-    const copy = mk('button', 'btn alt', 'คัดลอกรูป'); copy.type = 'button';
+    const save = mk('button', 'btn alt', 'บันทึกรูป PNG'); save.type = 'button';
+    const copy = mk('button', 'btn', '📋 คัดลอกรูป'); copy.type = 'button';
     const st = mk('span', 'status');
     const shot = async () => {
       const card = document.getElementById('line-card');
@@ -672,12 +675,11 @@ dash.draw('picactions', {
     copy.addEventListener('click', async () => {
       st.textContent = 'กำลังสร้างรูป…';
       try {
-        const blob = await shot();
-        await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+        await navigator.clipboard.write([new ClipboardItem({'image/png': shot()})]);
         st.textContent = 'คัดลอกรูปแล้ว วางใน LINE (Ctrl+V / ⌘V)';
       } catch (e) { st.textContent = 'คัดลอกรูปไม่ได้ในเบราว์เซอร์นี้ ใช้ปุ่มบันทึกรูปแทน'; }
     });
-    el.append(save, copy, st);
+    el.append(copy, save, st);
     return {};
   },
   update: () => {}
