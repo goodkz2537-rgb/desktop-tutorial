@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Battle 3 Day: pull sales on this Mac, with no Claude usage.
+"""Battle 4 Day: pull sales on this Mac, with no Claude usage.
 
 Each run:
   1. Postpay and True Online: CSV export of the two Google Sheets.
-  2. Device: TSM Daily Sale Report (Wire & Wireless, 18-20/12/2026), summed per shop/day/material.
+  2. Device: TSM Daily Sale Report (Wire & Wireless, 18-21/12/2026), summed per shop/day/material.
   3. Builds battle-bma3-vs-bma4/index.html and pushes it to GitHub (the GitHub Pages web page).
   4. Writes the LINE summary to local/last_line.txt, copies it to the clipboard and shows a Mac notification.
 
@@ -129,7 +129,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--login', action='store_true', help='open Chrome to sign in to Google and TSM once')
     ap.add_argument('--no-push', action='store_true', help='build only, do not push to GitHub')
-    ap.add_argument('--force', action='store_true', help='run even outside 18-20 Dec 2026')
+    ap.add_argument('--force', action='store_true', help='run even outside 18-21 Dec 2026')
     a = ap.parse_args()
     from playwright.sync_api import sync_playwright
 
@@ -137,8 +137,8 @@ def main():
         if a.login:
             return login(p)
         now = dt.datetime.now(BKK)
-        if not a.force and not (now.year == 2026 and now.month == 12 and 18 <= now.day <= 20):
-            log('outside 18-20 Dec 2026, nothing to do')
+        if not a.force and not (now.year == 2026 and now.month == 12 and 18 <= now.day <= 21):
+            log('outside 18-21 Dec 2026, nothing to do')
             return
         built = now.strftime('%Y-%m-%d %H:%M')
         git('pull', '--rebase', '--autostash', 'origin', 'main')
@@ -168,7 +168,7 @@ def main():
                             '--post', os.path.join(raw, 'post_sheet.json'), '--tol', os.path.join(raw, 'tol_sheet.json'),
                             '--targets', os.path.join(BATTLE, 'data', 'targets.json'), '--device', os.path.join(BATTLE, 'data', 'device_sales.json'),
                             '--built', built], check=True, capture_output=True)
-            day = str(now.day) if (now.day < 20 or now.hour < 21) else 'all'
+            day = str(now.day) if (now.day < 21 or now.hour < 21) else 'all'
             text = line_text(ctx, os.path.join(BATTLE, 'index.html'), day)
         finally:
             ctx.close()

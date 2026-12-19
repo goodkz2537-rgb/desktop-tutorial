@@ -1,4 +1,4 @@
-# Scheduled sales pull (Battle 3 Day, 18–20 Dec 2026)
+# Scheduled sales pull (Battle 3 Day, 18–21 Dec 2026)
 
 Run at 12:00, 14:00, 16:00, 18:00, 20:00 and 21:00 Bangkok time. Work from the `battle-bma3-vs-bma4/` folder of a clone of `goodkz2537-rgb/desktop-tutorial`. All times are Asia/Bangkok. `ROUND` below is this run's time, such as `2026-12-18 14:00`.
 
@@ -8,8 +8,8 @@ Run `get_values` on these two ranges and save each whole answer (`{"range", "val
 
 | Save as | Spreadsheet id | Range |
 |---|---|---|
-| `site/raw/post_sheet.json` | `1fFn-bTNVjoU8ctyTKNqh4NXZaf9vFd2iMjnNnVzKl0U` | `'8 DAY'!A1:AD100` |
-| `site/raw/tol_sheet.json` | `13FqWqNdztO_2LZv_2pFyzsFS_r5PkpBmPnre-VlIbEI` | `'Dashbroad 8day Ranking'!A1:AD100` |
+| `site/raw/post_sheet.json` | `1fFn-bTNVjoU8ctyTKNqh4NXZaf9vFd2iMjnNnVzKl0U` | `'8 DAY'!A1:AE100` |
+| `site/raw/tol_sheet.json` | `13FqWqNdztO_2LZv_2pFyzsFS_r5PkpBmPnre-VlIbEI` | `'Dashbroad 8day Ranking'!A1:AE100` |
 
 If Google answers "service unavailable", wait a minute and try once more.
 
@@ -47,4 +47,4 @@ Commit straight to `main`; the user asked for that. If the push is rejected beca
 
 ## 5. Report
 
-Print the LINE text with `python3 scripts/line_text.py index.html DAY`. `DAY` is today's date (18, 19 or 20), or `all` at the 21:00 run on the 20th. Send it to the user with `SendUserMessage`, with one line on top saying which sources updated and which, if any, failed.
+Print the LINE text with `python3 scripts/line_text.py index.html DAY`. `DAY` is today's date (18, 19, 20 or 21), or `all` at the 21:00 run on the 21st. Send it to the user with `SendUserMessage`, with one line on top saying which sources updated and which, if any, failed.

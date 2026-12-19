@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Print the LINE summary text of the built page (index.html) for one day.
-Usage: python3 scripts/line_text.py index.html 18|19|20|all
+Usage: python3 scripts/line_text.py index.html 18|19|20|21|all
 Needs playwright and a Chrome/Chromium binary (CHROME env var, default /usr/bin/google-chrome)."""
 import asyncio, os, sys
 from playwright.async_api import async_playwright

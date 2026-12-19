@@ -24,7 +24,7 @@
       "tool": "get_values",
       "args": {
         "spreadsheetId": "1fFn-bTNVjoU8ctyTKNqh4NXZaf9vFd2iMjnNnVzKl0U",
-        "range": "'8 DAY'!A1:AD100"
+        "range": "'8 DAY'!A1:AE100"
       }
     }
   },
@@ -38,7 +38,7 @@
       "tool": "get_values",
       "args": {
         "spreadsheetId": "13FqWqNdztO_2LZv_2pFyzsFS_r5PkpBmPnre-VlIbEI",
-        "range": "'Dashbroad 8day Ranking'!A1:AD100"
+        "range": "'Dashbroad 8day Ranking'!A1:AE100"
       }
     }
   },

@@ -1,13 +1,13 @@
-# Battle 3 Day: BMA III vs BMA IV
+# Battle 4 Day: BMA III vs BMA IV
 
-Dashboard for the Fri–Sun 18–20 Dec 2026 battle between BMA III - North East and BMA IV - South East, across three products: Postpay, True Online and Device.
+Dashboard for the Fri–Mon 18–21 Dec 2026 battle (extended from 3 to 4 days on 19 Dec) between BMA III - North East and BMA IV - South East, across three products: Postpay, True Online and Device.
 
 - Web page (GitHub Pages, a snapshot rebuilt on each update): https://goodkz2537-rgb.github.io/desktop-tutorial/battle-bma3-vs-bma4/
 - Live dashboard (Claude artifact): https://claude.ai/artifact/BzwqahMZE8nP2VU3hHKx5p
 
 ## Update the web page
 
-1. Pull `'8 DAY'!A1:AD100` and `'Dashbroad 8day Ranking'!A1:AD100` from the two Google Sheets into `site/raw/post_sheet.json` and `site/raw/tol_sheet.json`. `site/raw/` is not committed.
+1. Pull `'8 DAY'!A1:AE100` and `'Dashbroad 8day Ranking'!A1:AE100` from the two Google Sheets into `site/raw/post_sheet.json` and `site/raw/tol_sheet.json`. `site/raw/` is not committed.
 2. Rebuild `data/device_sales.json` with `scripts/device_build.py` (see below).
 3. Build the page, then commit and push:
 
@@ -35,21 +35,22 @@ python3 site/build_site.py --post site/raw/post_sheet.json --tol site/raw/tol_sh
 
 ## Data sources
 
-- **Postpay:** Google Sheet "POSTPAID 101 By Shop DEC '26", sheet `8 DAY`, day columns 18, 19 and 20.
-- **True Online:** Google Sheet "Register True Online By Shop DEC 2026", sheet `Dashbroad 8day Ranking`, day columns 18, 19 and 20.
-- **Device:** TSM daily_sales report (company 1003 Wire & Wireless, 18–20/12/2026). Units are classified with MAT_DATA, sheet MASTER, column `CUSTOM_CATEGORY`:
+- **Postpay:** Google Sheet "POSTPAID 101 By Shop DEC '26", sheet `8 DAY`, day columns 18, 19, 20 and 21.
+- **True Online:** Google Sheet "Register True Online By Shop DEC 2026", sheet `Dashbroad 8day Ranking`, day columns 18, 19, 20 and 21.
+- **Device:** TSM daily_sales report (company 1003 Wire & Wireless, 18–21/12/2026). Units are classified with MAT_DATA, sheet MASTER, column `CUSTOM_CATEGORY`:
   - `APPLE IPHONE` counts as iPhone.
   - `INTER BRAND` counts as Interbrand, tablets included.
   - `APPLE IPAD` counts as iPad. It has its own column and counts toward Device Actual and %Ach (user's call, 18 Dec). The target stays iPhone + Interbrand, because the target workbook has no iPad target.
   - Everything else is left out: SIM cards, accessories, gadgets and premium items.
-- **Targets:**
-  - **Postpay:** Target/day × 3. The workbook's "TARGET FRI-SUN" column holds the 7-day figure.
-  - **True Online:** the workbook's "TARGET FRI-SUN (3 DAY)" column.
-  - **Device:** the workbook's iPhone and Interbrand "Target 3 Day" columns.
+- **Targets:** every shop's daily target is a whole number, and its 4-day target is that daily target × 4. An area's targets are the sums of its shops'.
+  - **Postpay daily:** the workbook's TARGET / DAY.
+  - **True Online daily:** the workbook's "TARGET FRI-SUN (3 DAY)" ÷ 3.
+  - **Device daily:** the workbook's iPhone and Interbrand "Target 3 Day" ÷ 3, each rounded on its own, then added.
 
 ## Scoring
 
-- **%Ach:** Actual ÷ 3-day target.
+- **%Ach:** Actual ÷ 4-day target. **%Ach วันนี้:** that day's actual ÷ daily target.
+- **LINE text:** a day's summary (each product against that day's target, top 3 shops of the day), then the running total against the 4-day target.
 - **Product winner:** the area with the higher %Ach.
 - **Overall score:** the average %Ach of the products that have sales data.
 - **Top / Bottom 3 shops:** ranked by %Ach among shops that have a target. When %Ach is tied, the shop with the larger target ranks lower, then by shop name.

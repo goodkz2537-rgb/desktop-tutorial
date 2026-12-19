@@ -6,7 +6,7 @@ Usage (from the battle-bma3-vs-bma4 folder):
       --targets data/targets.json --device data/device_sales.json --built "2026-12-18 13:50"
 
 --post / --tol are Google Sheets values.get answers ({"values": [[...]]}) of
-  '8 DAY'!A1:AD100 and 'Dashbroad 8day Ranking'!A1:AD100.
+  '8 DAY'!A1:AE100 and 'Dashbroad 8day Ranking'!A1:AE100.
 The page itself is dashboard/index.html, run through the small runtime stand-in in site/shell.html.
 Only the header row and the BMA III / BMA IV shop rows of each sheet are kept in the page.
 """

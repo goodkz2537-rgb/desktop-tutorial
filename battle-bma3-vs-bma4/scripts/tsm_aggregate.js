@@ -1,11 +1,11 @@
 // Run in the browser tab open on http://inv.true.th/inventory/?menu=re/reports&param=daily_sales&... (signed in to TSM).
-// Downloads the Daily Sale Report CSV (company 1003 Wire & Wireless, 18-20/12/2026) with the page's own session
+// Downloads the Daily Sale Report CSV (company 1003 Wire & Wireless, 18-21/12/2026) with the page's own session
 // and sums QTY per shop / day / material / status for the 17 battle shops. No names or serials leave the page.
 // Result: window.__agg (array of "SHOP4 DAY MATERIAL STATUS QTY"). Read it back with window.__agg.join(';'),
 // in slices of 40 if the tool cuts long output.
 (async () => {
   const u = '/report/report/report.aspx?report=daily_sales&company=1003&company_name=' + encodeURIComponent('บริษัท ไวร์เออ แอนด์ ไวร์เลส จำกัด') +
-    '&shop=All&shop_name=&sale=All&receipt=All&cashier=All&date_from=18/12/2026&date_to=20/12/2026&user=Thanph2&csv=1';
+    '&shop=All&shop_name=&sale=All&receipt=All&cashier=All&date_from=18/12/2026&date_to=21/12/2026&user=Thanph2&csv=1';
   const r = await fetch(u, {credentials: 'include'});
   const buf = await r.arrayBuffer();
   let t = new TextDecoder('utf-8').decode(buf);
