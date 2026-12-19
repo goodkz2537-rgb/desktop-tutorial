@@ -215,7 +215,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     <div class="cmp" id="cmp-post" data-embeddable data-draw="cmp" data-product="post" data-source="area_sum"></div>
     <div class="tw" id="tbl-post">
       <table data-source="shop_sum" data-row-key="shop_code">
-        <thead><tr><th>#</th><th data-field="shop">Shop</th><th data-field="area">Area</th><th data-field="post_t">Target 3 วัน</th><th data-field="post_td">Target/วัน</th><th data-field="post_18">18</th><th data-field="post_19">19</th><th data-field="post_20">20</th><th data-field="post_a">Actual</th><th data-field="post_pct">%Ach</th><th data-field="post_gap">Gap</th></tr></thead>
+        <thead><tr><th>#</th><th data-field="shop">Shop</th><th data-field="area">Area</th><th data-field="post_t">Target 3 วัน</th><th data-field="post_td">Target/วัน</th><th data-field="post_18">18</th><th data-field="post_19">19</th><th data-field="post_20">20</th><th data-field="post_pd">%Ach วันนี้</th><th data-field="post_a">Actual</th><th data-field="post_pct">%Ach</th><th data-field="post_gap">Gap</th></tr></thead>
         <tbody data-draw="rows" data-product="post"></tbody>
       </table>
     </div>
@@ -226,7 +226,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     <div class="cmp" id="cmp-tol" data-embeddable data-draw="cmp" data-product="tol" data-source="area_sum"></div>
     <div class="tw" id="tbl-tol">
       <table data-source="shop_sum" data-row-key="shop_code">
-        <thead><tr><th>#</th><th data-field="shop">Shop</th><th data-field="area">Area</th><th data-field="tol_t">Target 3 วัน</th><th data-field="tol_td">Target/วัน</th><th data-field="tol_18">18</th><th data-field="tol_19">19</th><th data-field="tol_20">20</th><th data-field="tol_a">Actual</th><th data-field="tol_pct">%Ach</th><th data-field="tol_gap">Gap</th></tr></thead>
+        <thead><tr><th>#</th><th data-field="shop">Shop</th><th data-field="area">Area</th><th data-field="tol_t">Target 3 วัน</th><th data-field="tol_td">Target/วัน</th><th data-field="tol_18">18</th><th data-field="tol_19">19</th><th data-field="tol_20">20</th><th data-field="tol_pd">%Ach วันนี้</th><th data-field="tol_a">Actual</th><th data-field="tol_pct">%Ach</th><th data-field="tol_gap">Gap</th></tr></thead>
         <tbody data-draw="rows" data-product="tol"></tbody>
       </table>
     </div>
@@ -238,7 +238,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     <div class="cmp" id="cmp-dev" data-embeddable data-draw="cmp" data-product="dev" data-source="area_sum"></div>
     <div class="tw" id="tbl-dev">
       <table data-source="shop_sum" data-row-key="shop_code">
-        <thead><tr><th>#</th><th data-field="shop">Shop</th><th data-field="area">Area</th><th data-field="dev_t">Target 3 วัน</th><th data-field="dev_td">Target/วัน</th><th data-field="dev_18">18</th><th data-field="dev_19">19</th><th data-field="dev_20">20</th><th data-field="iphone_a">iPhone</th><th data-field="inter_a">Interbrand</th><th data-field="ipad_a" class="ipad">iPad*</th><th data-field="dev_a">Actual</th><th data-field="dev_pct">%Ach</th><th data-field="dev_gap">Gap</th></tr></thead>
+        <thead><tr><th>#</th><th data-field="shop">Shop</th><th data-field="area">Area</th><th data-field="dev_t">Target 3 วัน</th><th data-field="dev_td">Target/วัน</th><th data-field="dev_18">18</th><th data-field="dev_19">19</th><th data-field="dev_20">20</th><th data-field="iphone_a">iPhone</th><th data-field="inter_a">Interbrand</th><th data-field="ipad_a" class="ipad">iPad*</th><th data-field="ip_td">iPhone Target/วัน</th><th data-field="ip_dd">iPhone วันนี้</th><th data-field="ip_pd">%Ach iPhone วันนี้</th><th data-field="in_td">Interbrand Target/วัน</th><th data-field="in_dd">Interbrand วันนี้</th><th data-field="in_pd">%Ach Interbrand วันนี้</th><th data-field="dev_a">Actual</th><th data-field="dev_pct">%Ach</th><th data-field="dev_gap">Gap</th></tr></thead>
         <tbody data-draw="rows" data-product="dev"></tbody>
       </table>
     </div>
@@ -270,7 +270,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
   <details id="notes">
     <summary class="muted">วิธีคิดคะแนน</summary>
     <p class="muted">%Ach = Actual ÷ Target 3 วัน. Area ที่ %Ach สูงกว่าชนะ Product นั้น. คะแนนรวม = ค่าเฉลี่ย %Ach ของ Product ที่มียอดแล้ว. Top / Bottom 3 จัดอันดับจาก %Ach ของร้านที่มี Target (ร้านที่ %Ach เท่ากัน ร้านที่ Target สูงกว่าอยู่ล่าง ถ้ายังเท่ากันเรียงตามชื่อร้าน).</p>
-    <p class="muted">Postpay และ True Online ดึงสดจาก Google Sheets. Device มาจาก daily_sales (TSM) แยก iPhone (APPLE IPHONE) กับ Interbrand (INTER BRAND) ตาม MAT_DATA. *iPad (APPLE IPAD) นับรวมใน Actual / %Ach ด้วย แต่ Target ยังเป็น iPhone + Interbrand เพราะไฟล์ Target ไม่มีเป้า iPad. Target จากไฟล์ Target_Post_Tol_Dev_3_Day_Fri-Sun; Postpay ใช้ Target/วัน × 3.</p>
+    <p class="muted">Postpay และ True Online ดึงสดจาก Google Sheets. Device มาจาก daily_sales (TSM) แยก iPhone (APPLE IPHONE) กับ Interbrand (INTER BRAND) ตาม MAT_DATA. *iPad (APPLE IPAD) นับรวมใน Actual / %Ach ด้วย แต่ Target ยังเป็น iPhone + Interbrand เพราะไฟล์ Target ไม่มีเป้า iPad. Target จากไฟล์ Target_Post_Tol_Dev_3_Day_Fri-Sun; Postpay ใช้ Target/วัน × 3. Target/วัน ของ True Online และ Device = Target 3 วัน ÷ 3 ปัดเป็นจำนวนเต็ม (iPhone และ Interbrand ปัดแยกกัน). คอลัมน์ "วันนี้" ในตารางคือวันที่ตามเวลาไทย (หลัง 20 ธ.ค. แสดงวันที่ 20).</p>
   </details>
 </div>
 
@@ -300,6 +300,8 @@ const sheetLoader = {
   }
 };
 dash.loader('post', sheetLoader);
+// The day the tables' "วันนี้" columns show: today in Bangkok during 18–20 Dec, else the 20th.
+window.TODAY = (() => { const d = new Date(Date.now() + 7 * 3600e3).getUTCDate(); return [18, 19, 20].includes(d) ? d : 20; })();
 dash.loader('tol', sheetLoader);
 
 dash.calc('shop_sum', {
@@ -312,13 +314,15 @@ dash.calc('shop_sum', {
     const hasDev = (device || []).length > 0;
     const D = {};
     for (const r of device || []) {
-      const k = String(r.shop_code); const d = D[k] || (D[k] = {iphone: 0, inter: 0, ipad: 0, 18: 0, 19: 0, 20: 0});
+      const k = String(r.shop_code); const d = D[k] || (D[k] = {iphone: 0, inter: 0, ipad: 0, 18: 0, 19: 0, 20: 0, ip: {18: 0, 19: 0, 20: 0}, in: {18: 0, 19: 0, 20: 0}});
       const day = +String(r.date).slice(-2); const q = (+r.iphone || 0) + (+r.interbrand || 0) + (+r.ipad || 0);
-      d.iphone += +r.iphone || 0; d.inter += +r.interbrand || 0; d.ipad += +r.ipad || 0; if (d[day] != null) d[day] += q;
+      d.iphone += +r.iphone || 0; d.inter += +r.interbrand || 0; d.ipad += +r.ipad || 0; if (d[day] != null) { d[day] += q; d.ip[day] += +r.iphone || 0; d.in[day] += +r.interbrand || 0; }
     }
     const pct = (a, t) => (t > 0 && a != null ? Math.round(a / t * 1000) / 10 : null);
     return targets.map((t) => {
-      const k = String(t.shop_code), p = P[k] || {}, o = T[k] || {}, d = D[k] || {iphone: 0, inter: 0, ipad: 0, 18: 0, 19: 0, 20: 0};
+      const iphone_t0 = Math.round(+t.iphone_target || 0), inter_t0 = Math.round(+t.interbrand_target || 0);
+      const k = String(t.shop_code), p = P[k] || {}, o = T[k] || {}, d = D[k] || {iphone: 0, inter: 0, ipad: 0, 18: 0, 19: 0, 20: 0, ip: {18: 0, 19: 0, 20: 0}, in: {18: 0, 19: 0, 20: 0}};
+      const day = window.TODAY, ip_td = Math.round(iphone_t0 / 3), in_td = Math.round(inter_t0 / 3);
       const post_a = (p.d18 || 0) + (p.d19 || 0) + (p.d20 || 0);
       const tol_a = (o.d18 || 0) + (o.d19 || 0) + (o.d20 || 0);
       const iphone_t = Math.round(+t.iphone_target || 0), inter_t = Math.round(+t.interbrand_target || 0);
@@ -326,12 +330,17 @@ dash.calc('shop_sum', {
       const dev_a = hasDev ? d.iphone + d.inter + d.ipad : null;
       return {
         shop_code: k, shop: t.shop, area: t.area,
-        post_td: Math.round(+t.post_target_day || 0), tol_td: Math.round((+t.tol_target || 0) / 3 * 10) / 10, dev_td: Math.round(dev_t / 3 * 10) / 10,
+        post_td: Math.round(+t.post_target_day || 0), tol_td: Math.round((+t.tol_target || 0) / 3), dev_td: Math.round(dev_t / 3),
         post_t: +t.post_target, post_18: p.d18 || 0, post_19: p.d19 || 0, post_20: p.d20 || 0, post_a, post_pct: pct(post_a, +t.post_target), post_gap: post_a - t.post_target,
         tol_t: +t.tol_target, tol_18: o.d18 || 0, tol_19: o.d19 || 0, tol_20: o.d20 || 0, tol_a, tol_pct: pct(tol_a, +t.tol_target), tol_gap: tol_a - t.tol_target,
         iphone_t, iphone_a: hasDev ? d.iphone : null, inter_t, inter_a: hasDev ? d.inter : null, ipad_a: hasDev ? d.ipad : null,
         dev_t, dev_18: hasDev ? d[18] : null, dev_19: hasDev ? d[19] : null, dev_20: hasDev ? d[20] : null,
-        dev_a, dev_pct: pct(dev_a, dev_t), dev_gap: dev_a == null ? null : dev_a - dev_t
+        dev_a, dev_pct: pct(dev_a, dev_t), dev_gap: dev_a == null ? null : dev_a - dev_t,
+        post_pd: pct(p['d' + day] || 0, Math.round(+t.post_target_day || 0)), tol_pd: pct(o['d' + day] || 0, Math.round((+t.tol_target || 0) / 3)),
+        ip_td, ip_dd: hasDev ? d.ip[day] : null, ip_pd: hasDev ? pct(d.ip[day], ip_td) : null,
+        in_td, in_dd: hasDev ? d.in[day] : null, in_pd: hasDev ? pct(d.in[day], in_td) : null,
+        ip_18: hasDev ? d.ip[18] : null, ip_19: hasDev ? d.ip[19] : null, ip_20: hasDev ? d.ip[20] : null,
+        in_18: hasDev ? d.in[18] : null, in_19: hasDev ? d.in[19] : null, in_20: hasDev ? d.in[20] : null
       };
     });
   }
@@ -353,11 +362,20 @@ dash.calc('area_sum', {
         const t = sum(p + '_t');
         const live = p !== 'dev' || hasDev;
         const a = live ? sum(p + '_a') : null;
-        const td = Math.round(sum(p + '_td') * 10) / 10;
+        // Area daily target: Postpay sums the shops' Target/วัน; the others are the area's 3-day target ÷ 3, rounded
+        const td = p === 'post' ? sum('post_td') : Math.round(t / 3);
         const d18 = live ? sum(p + '_18') : null, d19 = live ? sum(p + '_19') : null, d20 = live ? sum(p + '_20') : null;
         out.push({key: ar + '|' + p, area: ar, product: p, target: t, td, actual: a, pct: pct(a, t), gap: a == null ? null : a - t,
           d18, d19, d20, p18: pct(d18, td), p19: pct(d19, td), p20: pct(d20, td),
           iphone: p === 'dev' && hasDev ? sum('iphone_a') : null, inter: p === 'dev' && hasDev ? sum('inter_a') : null, ipad: p === 'dev' && hasDev ? sum('ipad_a') : null});
+        if (p === 'dev') {
+          // iPhone and Interbrand each against their own daily target
+          const o = out[out.length - 1];
+          for (const [g, f] of [['ip', 'ip'], ['in', 'in']]) {
+            o[g + '_td'] = Math.round(sum(g === 'ip' ? 'iphone_t' : 'inter_t') / 3);
+            for (const dd of [18, 19, 20]) { o[g + dd] = hasDev ? sum(f + '_' + dd) : null; o[g + 'p' + dd] = pct(o[g + dd], o[g + '_td']); }
+          }
+        }
       }
     }
     for (const ar of areas) {
@@ -379,7 +397,7 @@ window.BT = {
   units: {post: 'บาท', tol: 'ราย', dev: 'เครื่อง'},
   RED: '#E4002B', BLUE: '#0057D9',
   fmt: (v) => v == null ? '—' : d3.format(',.0f')(v),
-  fmt1: (v) => v == null ? '—' : d3.format(',.1~f')(v),
+  fmt1: (v) => v == null ? '—' : d3.format(',.0f')(v),
   pct: (v) => v == null ? '—' : d3.format('.1f')(v) + '%',
   color: (ar) => String(ar).startsWith('BMA III') ? '#E4002B' : '#0057D9',
   enc: (s) => encodeURIComponent(s),
@@ -469,6 +487,19 @@ dash.draw('cmp', (el) => {
       days.append(b);
     }
     c.append(days);
+    if (p === 'dev') {
+      // iPhone and Interbrand today, each against its own daily target
+      const dd = window.TODAY, row = mk('div', 'days');
+      for (const [g, lab] of [['ip', 'iPhone'], ['in', 'Interbrand']]) {
+        const b = mk('div', 'day');
+        b.append(mk('span', 'k', lab + ' วันนี้ (' + dd + ' ธ.ค.)'), mark(mk('span', null, BT.fmt(r[g + dd])), 'area_sum', g + dd, 'key=' + key),
+          document.createTextNode(' / '), mark(mk('span', null, BT.fmt(r[g + '_td'])), 'area_sum', g + '_td', 'key=' + key));
+        const dp = mk('span', 'dp' + (r[g + 'p' + dd] >= 100 ? ' hit' : ''));
+        dp.append(document.createTextNode('%Ach วันนี้ '), mark(mk('span', null, BT.pct(r[g + 'p' + dd])), 'area_sum', g + 'p' + dd, 'key=' + key));
+        b.append(dp); row.append(b);
+      }
+      c.append(row);
+    }
     el.append(c);
   }
 });
@@ -478,12 +509,12 @@ dash.draw('rows', (el) => {
   const s = dash.data('shop_sum');
   el.replaceChildren();
   const cols = {
-    post: ['post_t', 'post_td', 'post_18', 'post_19', 'post_20', 'post_a', 'post_pct', 'post_gap'],
-    tol: ['tol_t', 'tol_td', 'tol_18', 'tol_19', 'tol_20', 'tol_a', 'tol_pct', 'tol_gap'],
-    dev: ['dev_t', 'dev_td', 'dev_18', 'dev_19', 'dev_20', 'iphone_a', 'inter_a', 'ipad_a', 'dev_a', 'dev_pct', 'dev_gap']
+    post: ['post_t', 'post_td', 'post_18', 'post_19', 'post_20', 'post_pd', 'post_a', 'post_pct', 'post_gap'],
+    tol: ['tol_t', 'tol_td', 'tol_18', 'tol_19', 'tol_20', 'tol_pd', 'tol_a', 'tol_pct', 'tol_gap'],
+    dev: ['dev_t', 'dev_td', 'dev_18', 'dev_19', 'dev_20', 'iphone_a', 'inter_a', 'ipad_a', 'ip_td', 'ip_dd', 'ip_pd', 'in_td', 'in_dd', 'in_pd', 'dev_a', 'dev_pct', 'dev_gap']
   }[p];
   if (s.status !== 'ok' || !s.data) {
-    const tr = mk('tr'); const td = mk('td', null, s.status === 'error' ? 'โหลดข้อมูลไม่สำเร็จ' : '—'); td.colSpan = 14; tr.append(td); el.append(tr); return;
+    const tr = mk('tr'); const td = mk('td', null, s.status === 'error' ? 'โหลดข้อมูลไม่สำเร็จ' : '—'); td.colSpan = 20; tr.append(td); el.append(tr); return;
   }
   const {top, bot} = BT.topBot(s.data, p);
   const ranked = BT.ranked(s.data, p);
@@ -496,9 +527,10 @@ dash.draw('rows', (el) => {
     tr.append(mk('td', 'shop', BT.short(r.shop)));
     const at = mk('td'); const tg = mk('span', 'ptag', String(r.area).split(' - ')[0]); tg.style.background = BT.color(r.area); at.append(tg); tr.append(at);
     for (const f of cols) {
-      const v = r[f]; const td = mk('td', null, f.endsWith('_pct') ? BT.pct(v) : f.endsWith('_td') ? BT.fmt1(v) : BT.fmt(v));
+      const v = r[f]; const td = mk('td', null, f.endsWith('_pct') || f.endsWith('_pd') ? BT.pct(v) : f.endsWith('_td') ? BT.fmt1(v) : BT.fmt(v));
       if (f.endsWith('_gap') && v != null) td.className = v >= 0 ? 'good' : 'bad';
       if (f.endsWith('_pct')) td.style.fontWeight = '700';
+      if (f.endsWith('_pd') && v != null && v >= 100) td.className = 'good';
       tr.append(td);
     }
     el.append(tr);
@@ -631,6 +663,10 @@ function lineText() {
     L.push('   สะสม: 🔴 ' + BT.fmt(a.actual) + '/' + BT.fmt(a.target) + ' (' + BT.pct(a.pct) + ')');
     L.push('         🔵 ' + BT.fmt(b.actual) + '/' + BT.fmt(b.target) + ' (' + BT.pct(b.pct) + ')');
     if (p === 'dev' && a.iphone != null) L.push('   iPhone 🔴 ' + BT.fmt(a.iphone) + ' | 🔵 ' + BT.fmt(b.iphone) + ' · Interbrand 🔴 ' + BT.fmt(a.inter) + ' | 🔵 ' + BT.fmt(b.inter));
+    if (p === 'dev' && d !== 'all' && a.ip_td != null) {
+      L.push('   iPhone วันนี้: 🔴 ' + BT.fmt(a['ip' + d]) + '/' + BT.fmt(a.ip_td) + ' (' + BT.pct(a['ipp' + d]) + ') | 🔵 ' + BT.fmt(b['ip' + d]) + '/' + BT.fmt(b.ip_td) + ' (' + BT.pct(b['ipp' + d]) + ')');
+      L.push('   Interbrand วันนี้: 🔴 ' + BT.fmt(a['in' + d]) + '/' + BT.fmt(a.in_td) + ' (' + BT.pct(a['inp' + d]) + ') | 🔵 ' + BT.fmt(b['in' + d]) + '/' + BT.fmt(b.in_td) + ' (' + BT.pct(b['inp' + d]) + ')');
+    }
     if (p === 'dev' && a.ipad != null) L.push('   iPad (รวมใน Actual แล้ว) 🔴 ' + BT.fmt(a.ipad) + ' | 🔵 ' + BT.fmt(b.ipad));
     L.push('   ' + (a.pct > b.pct ? '🔴 BMA III ชนะ' : b.pct > a.pct ? '🔵 BMA IV ชนะ' : 'เสมอ') + ' (ห่าง ' + d3.format('.1f')(Math.abs(a.pct - b.pct)) + ' จุด)');
     const {top, bot} = BT.topBot(sh.data, p);
