@@ -1,0 +1,213 @@
+<style>
+.trophy{font-size:96px;line-height:1;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
+.bseg{display:inline-flex;border:2px solid var(--blue);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.bseg button{font:700 var(--body) 'Sarabun',sans-serif;border:0;background:#fff;color:var(--blue);padding:8px 18px;cursor:pointer;min-height:44px}
+.bseg button+button{border-left:2px solid var(--blue)}
+.bseg button.on{background:var(--blue);color:#fff}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.rule{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fafafa}
+.rule b{display:block;font-size:var(--head)}
+.rule .v{color:#b8860b;font-weight:800;font-size:22px}
+.grp{border-top:6px solid #1d1d1f}
+.grp.g100{border-top-color:#c9a227}.grp.g50{border-top-color:#8e8e93}.grp.g0{border-top-color:#b0703c}
+.gtitle{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.prize{font-weight:800;color:#b8860b;font-size:var(--head)}
+.lead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:6px 0 10px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#fff7d6,#fff)}
+.lead .who{font-size:24px;font-weight:800}
+.lead .st{font-size:var(--cap);color:var(--mut)}
+tr.win td{background:rgba(201,162,39,.16)}tr.win td:first-child{box-shadow:inset 4px 0 0 #c9a227}
+.medal{font-size:20px}
+.sumtbl td.w{font-weight:700}
+</style>
+<header class="hero">
+  <div>
+    <p class="kick">Battle iPhone · Retail WW · เป้ารวม __TOTAL__ เครื่อง / วัน</p>
+    <h1>⚔️ Battle iPhone __RANGE__</h1>
+    <p class="sub">ข้อมูล ณ <b id="h-asof">—</b> น. · วันที่แสดง <b id="h-day">—</b> · Actual <b id="h-act">—</b> / Target <b id="h-tgt">—</b></p>
+  </div>
+  <div class="side">
+    <svg class="ring" id="ring" viewBox="0 0 130 130" role="img" aria-label="%Ach รวม"></svg>
+    <div class="trophy" aria-hidden="true">🏆</div>
+  </div>
+  <nav class="pages" aria-label="เลือกหน้า">__PAGES__</nav>
+</header>
+
+<section class="card">
+  <h2 class="h2">⚔️ กติกา Battle</h2>
+  <p class="note">เป้ารวม __TOTAL__ เครื่อง/วัน แบ่งให้แต่ละ Area ตาม __PSRC__ · จัดอันดับในกลุ่มตาม %Achieve ของวันนั้น (Actual ÷ Target วัน) · %Ach เท่ากันให้ Area ที่ขายได้มากกว่าชนะ · ประกาศผู้ชนะแยกทุกวัน</p>
+  <div class="rules" id="rules"></div>
+  <div class="flt" style="margin-top:14px">
+    <div class="bseg" role="group" aria-label="เลือกวัน" id="dayseg"></div>
+  </div>
+</section>
+
+<style>
+.kc5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:800px){.kc5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k{border:1px solid #e5e5ea;border-top:4px solid var(--blue);border-radius:12px;padding:10px 12px;background:#fff}
+.k .mid{color:var(--blue);font-size:26px}
+.live{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:#ff3b30;color:#fff;font-size:12px;font-weight:700;vertical-align:2px}
+.done{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:#1f8a55;color:#fff;font-size:12px;font-weight:700;vertical-align:2px}
+</style>
+<section class="card" id="kpis">
+  <div class="bar"><h2 class="h2" id="k-title">ภาพรวม</h2><button class="btn" type="button" data-cap="kpis" data-title="ภาพรวม">📷 Capture</button></div>
+  <div class="kc5" id="k-all"></div>
+</section>
+
+<div id="groups"></div>
+
+<section class="card" id="summary">
+  <div class="bar"><h2 class="h2">🏆 สรุปผู้ชนะ · Voucher</h2><button class="btn" type="button" data-cap="summary" data-title="สรุปผู้ชนะ">📷 Capture</button></div>
+  <p class="note">วันที่ยังไม่จบ แสดงเป็น "นำอยู่" · ผลประกาศเมื่อมีข้อมูลของวันถัดไป หรือหลัง 21:00 น. ของวันนั้น</p>
+  <div class="wrap" id="t-sum"></div>
+</section>
+
+<section class="card" id="area2">
+  <div class="bar"><h2 class="h2">ยอดรวม 2 วัน by Area</h2><button class="btn" type="button" data-cap="area2" data-title="ยอดรวม 2 วัน by Area">📷 Capture</button></div>
+  <div class="wrap" id="t-two"></div>
+</section>
+
+<style>
+.foot{font-size:var(--cap);color:var(--mut)}.foot summary{cursor:pointer}.foot li{line-height:1.6}
+.lbox{position:fixed;top:14px;right:14px;z-index:50;display:flex;flex-direction:column;align-items:flex-end}
+.lbox>summary{list-style:none;cursor:pointer;font-weight:700;color:#fff;background:#06c755;padding:10px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid #fff}
+.lbox>summary::-webkit-details-marker{display:none}
+.lpanel{margin-top:8px;width:min(440px,calc(100vw - 28px));background:#fff;border:1px solid #e2e2e2;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:14px 16px}
+.ltext{margin:8px 0 0;white-space:pre-wrap;font:var(--cap)/1.55 'Sarabun',sans-serif;background:#f4fbf6;border:1px solid #c9ecd6;border-radius:12px;padding:12px 14px;max-height:min(60vh,520px);overflow:auto;user-select:text}
+.shot{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.shot[hidden]{display:none}
+.shot-card{background:#fff;border-radius:16px;padding:16px;max-width:min(1200px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+.shot-msg{margin:0;font-weight:600;color:#444}.shot-msg.ok{color:var(--ok)}.shot-msg.bad{color:var(--bad)}
+.shot-img{cursor:copy;max-width:100%;max-height:70vh;object-fit:contain;border:1px solid #eee;border-radius:8px;align-self:center}
+.shot-btns{display:flex;gap:8px;justify-content:flex-end}
+.capbox{position:fixed;left:-10000px;top:0;background:#f5f5f7;padding:16px;font-family:'Sarabun',sans-serif}
+.capbox .card{box-shadow:none}.capbox .wrap{overflow:visible!important}.capbox th{position:static}.capbox .btn,.capbox [data-cap]{display:none!important}
+.caphead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;background:#1d1d1f;color:#fff;border-radius:12px;padding:10px 16px;margin-bottom:10px}
+.caphead b{font-size:20px}.caphead span{font-size:14px;opacity:.85}
+</style>
+<details class="lbox" id="line">
+  <summary>💬 Text for LINE</summary>
+  <div class="lpanel">
+    <p class="note">สรุป Battle ของวันที่เลือก (ถ้าเลือก "รวม 2 วัน" จะเป็นสรุปผู้ชนะทั้งสองวัน)</p>
+    <div class="flt"><button class="btn" type="button" id="line-copy">📋 คัดลอกข้อความ</button><span class="sm" id="line-msg" role="status"></span></div>
+    <pre class="ltext" id="ltext"></pre>
+  </div>
+</details>
+<div class="shot" id="shot" hidden>
+  <div class="shot-card" role="dialog" aria-label="ภาพ Capture">
+    <p class="shot-msg" id="shot-msg">👆 คลิกที่รูปเพื่อคัดลอก แล้ววางใน LINE ได้ทันที (⌘V / Ctrl+V)</p>
+    <img class="shot-img" id="shot-img" alt="ภาพ Capture">
+    <div class="shot-btns"><button class="btn" type="button" id="shot-save">💾 บันทึกเป็นไฟล์</button><button class="btn" type="button" id="shot-close">ปิด</button></div>
+  </div>
+</div>
+
+<details class="foot">
+  <summary>นิยามและหมายเหตุ</summary>
+  <ul>
+    <li>Target วันของแต่ละ Area = __TOTAL__ × __PSRC__ (ปัดเศษให้รวมได้ __TOTAL__ พอดี) ใช้เป้าเดียวกันทั้งวันที่ 26 และ 27 Dec</li>
+    <li>แบ่งกลุ่มตาม Target วัน: 100 เครื่องขึ้นไป · 50–99 เครื่อง · ต่ำกว่า 50 เครื่อง</li>
+    <li>Actual = ยอด iPhone (APPLE IPHONE · FOR SALES ตาม MAT_DATA) จาก Daily Sale Report ตามเวลาออกบิล ไม่นับ Credit Note · นับเฉพาะ 237 ร้านในรายชื่อ</li>
+    <li>ร้านที่ขายแล้ว = จำนวนร้านใน Area ที่มียอด iPhone อย่างน้อย 1 เครื่องในวันนั้น</li>
+  </ul>
+</details>
+
+</div>
+<script>
+{
+const D=__DATA__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0=n=>n==null||!isFinite(n)?'—':Math.round(n).toLocaleString('en-US');
+const pct=(a,b)=>a!=null&&b>0?a/b*100:null;
+const fp=p=>p==null?'—':p.toFixed(1)+'%';
+const cls=p=>p==null?'':p>=80?'g':p>=60?'a':'r';
+const pill=p=>p==null?'<span class="sm">—</span>':`<span class="pill ${cls(p)}">${fp(p)}</span>`;
+const sg=n=>{const r=Math.round(n);return `<span class="${r>0?'pos':r<0?'neg':''}">${r>0?'+':''}${f0(r)}</span>`};
+const sgt=n=>{const r=Math.round(n);return (r>0?'+':'')+f0(r)};
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dates=D.days.map(s=>new Date(s+'T00:00:00')),DAYS=dates.map(d=>d.getDate());
+const dLabel=d=>{const i=DAYS.indexOf(d);return `${DN[dates[i].getDay()]} ${d} Dec`};
+const AS=new Date(D.asof.replace(' ','T')),ASD=AS.getDate(),ASH=AS.getHours()+AS.getMinutes()/60;
+const started=d=>D.asof.slice(0,10)>=D.days[DAYS.indexOf(d)];
+const final=d=>{const ds=D.days[DAYS.indexOf(d)];return D.asof.slice(0,10)>ds||(D.asof.slice(0,10)===ds&&ASH>=21)};
+let day=DAYS.includes(ASD)?ASD:(D.asof.slice(0,10)<D.days[0]?DAYS[0]:'all');
+const A=D.areas,byG=k=>A.filter(a=>a.g===k);
+const act=(a,d)=>d==='all'?DAYS.reduce((s,x)=>s+((D.act[a.a]||{})[x]||0),0):((D.act[a.a]||{})[d]||0);
+const sold=(a,d)=>(D.sold[a.a]||{})[d]||0;
+const tgt=(a,d)=>d==='all'?a.t*DAYS.length:a.t;
+function rank(list,d){return list.map(a=>({...a,ac:act(a,d),tg:tgt(a,d)})).map(o=>({...o,p:pct(o.ac,o.tg)})).sort((x,y)=>Math.round((y.p??-1)*10)-Math.round((x.p??-1)*10)||y.ac-x.ac||x.a.localeCompare(y.a))}
+function ring(p){
+  const v=Math.max(0,Math.min(p||0,100)),R=52,C=2*Math.PI*R,col=p>=80?'#34c759':p>=60?'#ffb340':'#ff6b5f';
+  $('ring').innerHTML=`<circle cx="65" cy="65" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/><circle cx="65" cy="65" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*v/100} ${C}" transform="rotate(-90 65 65)"/><text x="65" y="64" text-anchor="middle" font-size="26" font-weight="800">${p==null?'—':Math.round(p)+'%'}</text><text x="65" y="86" text-anchor="middle" font-size="12" opacity=".85">%Ach รวม</text>`;
+}
+function status(d){return d==='all'?'':final(d)?'<span class="done">จบวันแล้ว</span>':started(d)?`<span class="live">LIVE ${esc(D.asof.slice(11))}</span>`:'<span class="done" style="background:#8e8e93">ยังไม่เริ่ม</span>'}
+function render(){
+  $('dayseg').innerHTML=DAYS.map(d=>`<button type="button" data-d="${d}" class="${day===d?'on':''}">${esc(dLabel(d))}</button>`).join('')+`<button type="button" data-d="all" class="${day==='all'?'on':''}">รวม 2 วัน</button>`;
+  $('rules').innerHTML=D.groups.map(g=>`<div class="rule"><b>${esc(g.label)} · ${g.areas.length} Area</b>🥇 ${g.who==='Area'?'Area':'AM'} ที่ Achieve สูงสุด<div class="v">Voucher ${f0(g.prize)} / วัน</div></div>`).join('');
+  const ta=A.reduce((s,a)=>s+act(a,day),0),tt=A.reduce((s,a)=>s+tgt(a,day),0),p=pct(ta,tt);
+  const nos=day==='all'?null:A.reduce((s,a)=>s+(a.shops-sold(a,day)),0);
+  ring(p);$('h-asof').textContent=`${AS.getDate()} Dec ${D.asof.slice(11)}`;$('h-day').textContent=day==='all'?'รวม 2 วัน':dLabel(day);
+  $('h-act').textContent=f0(ta);$('h-tgt').textContent=f0(tt);
+  $('k-title').innerHTML=`ภาพรวม · ${day==='all'?'รวม 2 วัน':esc(dLabel(day))} ${status(day)}`;
+  const k=(l,v,s='')=>`<div class="k"><p class="lab">${l}</p><div class="mid">${v}</div>${s?`<p class="sm">${s}</p>`:''}</div>`;
+  $('k-all').innerHTML=k('Target',f0(tt),day==='all'?`${f0(D.total)} × ${DAYS.length} วัน`:'เป้ารวมทุก Area')+k('Actual',f0(ta))+k('%Achieve',pill(p))+k('Gap',sg(ta-tt))+k('ร้านที่ยังไม่มียอด',nos==null?'—':f0(nos),day==='all'?'เลือกรายวันเพื่อดู':`จาก ${f0(A.reduce((s,a)=>s+a.shops,0))} ร้าน`);
+  $('groups').innerHTML=D.groups.map(g=>{
+    const r=rank(byG(g.key),day),lead=r[0],fin=day!=='all'&&final(day);
+    const head=day==='all'?'':(lead&&lead.ac>0?`<div class="lead"><span class="medal">🥇</span><span class="who">${esc(lead.a)}</span><span>${pill(lead.p)} · ${f0(lead.ac)} / ${f0(lead.tg)}</span><span class="st">${fin?'ผู้ชนะ · รับ Voucher '+f0(g.prize):'นำอยู่ ณ '+esc(D.asof.slice(11))+' น.'}</span></div>`:`<div class="lead"><span class="st">ยังไม่มียอดในกลุ่มนี้</span></div>`);
+    return `<section class="card grp ${g.key}" id="grp-${g.key}"><div class="bar"><div class="gtitle" style="flex:1"><h2 class="h2">🏆 กลุ่ม ${esc(g.label)}</h2><span class="prize">🥇 ${g.who==='Area'?'Area':'AM'} ที่ Achieve สูงสุด · Voucher ${f0(g.prize)}/วัน</span></div><button class="btn" type="button" data-cap="grp-${g.key}" data-title="กลุ่ม ${esc(g.label)}">📷 Capture</button></div>${head}
+      <div class="wrap"><table><thead><tr><th class="l">Rank</th><th class="l">Area</th><th>Target${day==='all'?' 2 วัน':' วัน'}</th><th>Actual</th><th>%Achieve</th><th>Gap</th>${day==='all'?'':'<th>ร้านที่ขายแล้ว</th>'}</tr></thead><tbody>${r.map((o,i)=>`<tr class="${i===0&&o.ac>0?'win':''}"><td class="l"><span class="rk ${i===0&&o.ac>0?'t':''}">${i+1}</span>${i===0&&o.ac>0?' 🥇':''}</td><td class="l">${esc(o.a)}</td><td>${f0(o.tg)}</td><td>${f0(o.ac)}</td><td>${pill(o.p)}</td><td>${sg(o.ac-o.tg)}</td>${day==='all'?'':`<td>${f0(sold(o,day))} / ${f0(o.shops)}</td>`}</tr>`).join('')}
+      <tr class="tot"><td class="l" colspan="2">รวมกลุ่ม</td><td>${f0(r.reduce((s,o)=>s+o.tg,0))}</td><td>${f0(r.reduce((s,o)=>s+o.ac,0))}</td><td>${pill(pct(r.reduce((s,o)=>s+o.ac,0),r.reduce((s,o)=>s+o.tg,0)))}</td><td>${sg(r.reduce((s,o)=>s+o.ac-o.tg,0))}</td>${day==='all'?'':`<td>${f0(r.reduce((s,o)=>s+sold(o,day),0))} / ${f0(r.reduce((s,o)=>s+o.shops,0))}</td>`}</tr></tbody></table></div></section>`}).join('');
+  // summary
+  let vt=0;
+  const rows=D.groups.map(g=>`<tr><td class="l"><b>${esc(g.label)}</b><br><span class="sm">Voucher ${f0(g.prize)}/วัน</span></td>${DAYS.map(d=>{const l=rank(byG(g.key),d)[0];if(!started(d)||!l||l.ac===0)return '<td class="l sm">—</td>';const f=final(d);if(f)vt+=g.prize;return `<td class="l w">${f?'🥇':'⏳'} ${esc(l.a)}<br><span class="sm">${fp(l.p)} · ${f0(l.ac)}/${f0(l.tg)} · ${f?'ได้ '+f0(g.prize):'นำอยู่'}</span></td>`}).join('')}</tr>`).join('');
+  $('t-sum').innerHTML=`<table class="sumtbl"><thead><tr><th class="l">กลุ่ม</th>${DAYS.map(d=>`<th class="l">${esc(dLabel(d))}</th>`).join('')}</tr></thead><tbody>${rows}<tr class="tot"><td class="l">Voucher ที่ประกาศแล้ว</td><td class="l" colspan="${DAYS.length}">${f0(vt)} บาท (สูงสุด ${f0(D.groups.reduce((s,g)=>s+g.prize,0)*DAYS.length)} บาท)</td></tr></tbody></table>`;
+  const two=A.map(a=>({...a,days:DAYS.map(d=>act(a,d)),ac:act(a,'all'),tg:tgt(a,'all')})).map(o=>({...o,p:pct(o.ac,o.tg)})).sort((x,y)=>(y.p??-1)-(x.p??-1));
+  $('t-two').innerHTML=`<table><thead><tr><th class="l">Area</th><th class="l">กลุ่ม</th><th>Target/วัน</th>${DAYS.map(d=>`<th>${esc(dLabel(d))}</th>`).join('')}<th>รวม</th><th>%Achieve 2 วัน</th></tr></thead><tbody>${two.map(o=>`<tr><td class="l">${esc(o.a)}</td><td class="l">${esc(D.groups.find(g=>g.key===o.g).label)}</td><td>${f0(o.t)}</td>${o.days.map((v,i)=>`<td>${f0(v)} ${started(DAYS[i])?`<span class="sm">(${fp(pct(v,o.t))})</span>`:''}</td>`).join('')}<td><b>${f0(o.ac)}</b></td><td>${pill(o.p)}</td></tr>`).join('')}</tbody></table>`;
+  $('ltext').textContent=lineText();
+}
+function lineText(){
+  const ds=day==='all'?DAYS.filter(started):[day];
+  if(day==='all'){
+    let t=`⚔️ Battle iPhone ${DAYS[0]}–${DAYS[DAYS.length-1]} Dec · สรุปผู้ชนะ\nData as of ${String(AS.getDate()).padStart(2,'0')}/12 ${D.asof.slice(11)} น.\n`;
+    for(const d of DAYS){t+=`\n📅 ${dLabel(d)}${final(d)?'':started(d)?' (ยังไม่จบ)':' (ยังไม่เริ่ม)'}\n`;
+      for(const g of D.groups){const l=rank(byG(g.key),d)[0];t+=`🏆 ${g.label}: `+(started(d)&&l&&l.ac>0?`${final(d)?'🥇':'⏳'} ${l.a} ${l.ac}/${l.tg} = ${fp(l.p)}${final(d)?` · Voucher ${f0(g.prize)}`:''}`:'—')+'\n'}}
+    return t.trim();
+  }
+  const ta=A.reduce((s,a)=>s+act(a,day),0),tt=A.reduce((s,a)=>s+tgt(a,day),0),fin=final(day);
+  const tm=(D.dayLast&&D.dayLast[day])||D.asof.slice(11);
+  let t=`⚔️ Battle iPhone — ${dLabel(day)}\nData as of ${String(day).padStart(2,'0')}/12 ${tm} น.${fin?' · จบวัน':''}\n\n🎯 รวม: Target ${f0(tt)} · Actual ${f0(ta)}\n%Ach ${fp(pct(ta,tt))} · Gap ${sgt(ta-tt)}\n`;
+  for(const g of D.groups){
+    const r=rank(byG(g.key),day);
+    t+=`\n🏆 ${g.label} (Voucher ${f0(g.prize)})\n`+r.map((o,i)=>`${i+1}. ${o.a} ${o.ac}/${o.tg} = ${fp(o.p)}${i===0&&o.ac>0?(fin?' 🥇':' 🥇 นำอยู่'):''}`).join('\n')+'\n';
+  }
+  return t.trim();
+}
+$('dayseg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;day=b.dataset.d==='all'?'all':+b.dataset.d;render()});
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);$(msg).textContent='คัดลอกแล้ว ✅'}catch(e){$(msg).textContent='คัดลอกอัตโนมัติไม่ได้ ให้ลากเลือกเอง'}setTimeout(()=>$(msg).textContent='',2500)}
+$('line-copy').onclick=()=>copy($('ltext').textContent,'line-msg');
+let shotName='battle.png';
+function loadH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function capture(id,title,btn){
+  const old=btn.textContent;btn.textContent='⏳ กำลังสร้างรูป…';btn.disabled=true;
+  try{await loadH2C();const src=$(id),box=document.createElement('div');box.className='capbox';
+    box.innerHTML=`<div class="caphead"><b>⚔️ Battle iPhone · ${esc(title)}</b><span>${esc(day==='all'?'รวม 2 วัน':dLabel(day))} · ข้อมูล ณ ${esc(D.asof.slice(11))} น.</span></div>`;
+    const cl=src.cloneNode(true);cl.removeAttribute('id');box.appendChild(cl);document.body.appendChild(box);
+    box.style.width=Math.min(Math.max(src.scrollWidth+72,640),2000)+'px';
+    await (document.fonts?document.fonts.ready:Promise.resolve());
+    const c=await html2canvas(box,{scale:2,backgroundColor:'#f5f5f7',logging:false});box.remove();
+    shotName=`Battle_iPhone_${title.replace(/[^A-Za-z0-9ก-๙]+/g,'_')}_${day}.png`;
+    $('shot-img').src=c.toDataURL('image/png');$('shot-msg').className='shot-msg';$('shot-msg').textContent='👆 คลิกที่รูปเพื่อคัดลอก แล้ววางใน LINE ได้ทันที (⌘V / Ctrl+V)';$('shot').hidden=false;
+  }catch(e){btn.textContent='สร้างรูปไม่ได้';setTimeout(()=>btn.textContent=old,2500);btn.disabled=false;return}
+  btn.textContent=old;btn.disabled=false;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cap]');if(b)capture(b.dataset.cap,b.dataset.title,b)});
+$('shot-img').onclick=async()=>{try{const blob=await (await fetch($('shot-img').src)).blob();await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);$('shot-msg').className='shot-msg ok';$('shot-msg').textContent='✅ คัดลอกรูปแล้ว ไปวางใน LINE ได้เลย'}catch(e){$('shot-msg').className='shot-msg bad';$('shot-msg').textContent='คัดลอกอัตโนมัติไม่ได้: คลิกขวาที่รูป › Copy Image หรือกดบันทึกเป็นไฟล์'}};
+$('shot-save').onclick=()=>{const a=document.createElement('a');a.href=$('shot-img').src;a.download=shotName;document.body.appendChild(a);a.click();a.remove()};
+$('shot-close').onclick=()=>{$('shot').hidden=true};
+$('shot').addEventListener('click',e=>{if(e.target.id==='shot')$('shot').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('shot').hidden=true});
+render();
+}
+</script>
+</body>
+</html>

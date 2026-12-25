@@ -147,7 +147,74 @@ def build(sales_path, stock_path):
                     'note': tgt.get('note', ''), 'noMtd': no_mtd,
                     'asof': max(wk_times).strftime('%Y-%m-%d %H:%M'), 'unmapped': unmapped,
                     'dayLast': {d: v.strftime('%H:%M') for d, v in day_last.items()}})
-    return out, new_codes, started
+    return out, new_codes, started, build_battle(S, allsales, times, asof_all)
+
+
+def build_battle(S, allsales, times, asof_all):
+    """Battle page data (battle_dec26.json): units per Area per battle day, shops with a sale."""
+    if not os.path.exists(os.path.join(HERE, 'battle_dec26.json')):
+        return None
+    cfg = load('battle_dec26.json')
+    days = [datetime.date.fromisoformat(d) for d in cfg['days']]
+    gof = {a: g['key'] for g in cfg['groups'] for a in g['areas']}
+    missing = sorted({s[3] for s in S} - set(gof))
+    if missing:
+        sys.exit('Areas missing from battle groups: %s' % missing)
+    nshop = collections.Counter(s[3] for s in S)
+    act = collections.defaultdict(collections.Counter)
+    sold = collections.defaultdict(lambda: collections.defaultdict(set))
+    day_last = {}
+    for x, t in zip(allsales, times):
+        if t.date() in days:
+            a = S[x[0]][3]
+            act[a][t.day] += 1
+            sold[a][t.day].add(x[0])
+            day_last[t.day] = max(day_last.get(t.day, t), t)
+    areas = [{'a': a, 't': cfg['target_per_day'][a], 'g': gof[a], 'shops': nshop[a]}
+             for a in sorted(gof, key=lambda a: -cfg['target_per_day'][a])]
+    return {'days': cfg['days'], 'total': cfg['total_per_day'], 'psrc': cfg['portion_source'],
+            'groups': cfg['groups'], 'areas': areas,
+            'act': {a: dict(c) for a, c in act.items()},
+            'sold': {a: {d: len(v) for d, v in c.items()} for a, c in sold.items()},
+            'asof': asof_all.strftime('%Y-%m-%d %H:%M'),
+            'dayLast': {d: v.strftime('%H:%M') for d, v in day_last.items()}}
+
+
+def battle_line(B):
+    """Same text as the battle page's LINE box for the latest battle day that has started."""
+    asof = datetime.datetime.strptime(B['asof'], '%Y-%m-%d %H:%M')
+    days = [datetime.date.fromisoformat(d) for d in B['days']]
+    st = [d for d in days if d <= asof.date()]
+    if not st:
+        return ''
+    d = st[-1]; dd = d.day
+    fin = asof.date() > d or asof.hour >= 21
+    act = lambda a: B['act'].get(a['a'], {}).get(dd, 0)
+    pf = lambda a, b: '%.1f%%' % (a / b * 100) if b else '—'
+    ta = sum(act(a) for a in B['areas']); tt = sum(a['t'] for a in B['areas'])
+    gap = ta - tt
+    t = ['⚔️ Battle iPhone — %s %d Dec' % (DN[d.weekday()], dd),
+         'Data as of %02d/12 %s น.%s' % (dd, B['dayLast'].get(dd, B['asof'][11:]), ' · จบวัน' if fin else ''), '',
+         '🎯 รวม: Target {:,} · Actual {:,}'.format(tt, ta),
+         '%%Ach %s · Gap %s' % (pf(ta, tt), ('+' if gap > 0 else '') + '{:,}'.format(gap))]
+    for g in B['groups']:
+        r = sorted([a for a in B['areas'] if a['g'] == g['key']],
+                   key=lambda a: (-round(act(a) / a['t'] * 1000), -act(a), a['a']))
+        t += ['', '🏆 %s (Voucher {:,})'.format(g['prize']) % g['label']]
+        for i, a in enumerate(r):
+            t.append('%d. %s %d/%d = %s%s' % (i + 1, a['a'], act(a), a['t'], pf(act(a), a['t']),
+                                            ((' 🥇' if fin else ' 🥇 นำอยู่') if i == 0 and act(a) > 0 else '')))
+    return '\n'.join(t)
+
+
+def render_battle(B, weeks):
+    rng = '%d–%d Dec' % (datetime.date.fromisoformat(B['days'][0]).day, datetime.date.fromisoformat(B['days'][-1]).day)
+    head = open(os.path.join(HERE, 'head.part'), encoding='utf-8').read().replace('iPhone __WK__', 'Battle iPhone ' + rng)
+    body = open(os.path.join(HERE, 'battle.part'), encoding='utf-8').read()
+    for k, v in {'__TOTAL__': '{:,}'.format(B['total']), '__RANGE__': rng, '__PSRC__': B['psrc'],
+                 '__PAGES__': pages_html(weeks, 'battle', B)}.items():
+        body = body.replace(k, v)
+    return head + body.replace('__DATA__', json.dumps(B, ensure_ascii=False, separators=(',', ':')))
 
 
 def line_text(D):
@@ -187,11 +254,24 @@ def line_text(D):
     return '\n'.join(t)
 
 
+BATTLE = None
+
+
+def pages_html(weeks, cur, B=None):
+    B = B or BATTLE
+    h = ''.join('<a class="page%s" href="%s"%s>🎯 iPhone %s<small>%d–%d Dec</small></a>' % (
+        ' cur' if w['week'] == cur else '', w['week'].lower() + '.html',
+        ' aria-current="page"' if w['week'] == cur else '', w['week'], w['start'], w['start'] + 6) for w in weeks)
+    if B:
+        ds = [datetime.date.fromisoformat(d).day for d in B['days']]
+        h += '<a class="page%s" href="battle.html"%s>⚔️ Battle iPhone<small>%d–%d Dec</small></a>' % (
+            ' cur' if cur == 'battle' else '', ' aria-current="page"' if cur == 'battle' else '', ds[0], ds[-1])
+    return h
+
+
 def render(D, weeks):
     wk, st = D['week'], D['start']
-    pages = ''.join('<a class="page%s" href="%s"%s>🎯 iPhone %s<small>%d–%d Dec</small></a>' % (
-        ' cur' if w['week'] == wk else '', w['week'].lower() + '.html',
-        ' aria-current="page"' if w['week'] == wk else '', w['week'], w['start'], w['start'] + 6) for w in weeks)
+    pages = pages_html(weeks, wk)
     a = D['shops']
     tday = [round(sum(s[11][d] for s in a)) for d in range(7)]
     tnote = ('%s: เป้ารายวันของแต่ละ Area (จ.–ศ. %s/วัน · ส.–อา. %s/วัน · รวม %s) กระจายลงร้านตามสัดส่วน Target เดือน Dec '
@@ -217,13 +297,21 @@ def main():
     ap.add_argument('--out', default=os.path.join(HERE, '..', 'index.html'),
                     help='index page (current week); wkNN.html pages go next to it')
     ap.add_argument('--line', default=None)
+    ap.add_argument('--battle-line', default=None)
     a = ap.parse_args()
-    weeks, new_codes, started = build(a.sales, a.stock)
+    global BATTLE
+    weeks, new_codes, started, BATTLE = build(a.sales, a.stock)
     if not weeks:
         sys.exit('No week has started yet for the sales in the file')
     outdir = os.path.dirname(os.path.abspath(a.out))
     for D in weeks:
         open(os.path.join(outdir, D['week'].lower() + '.html'), 'w', encoding='utf-8').write(render(D, started))
+    if BATTLE:
+        open(os.path.join(outdir, 'battle.html'), 'w', encoding='utf-8').write(render_battle(BATTLE, started))
+        bt = battle_line(BATTLE)
+        if a.battle_line:
+            open(a.battle_line, 'w', encoding='utf-8').write(bt)
+        print('battle.html written | battle text:\n' + (bt or '(battle not started yet)') + '\n-----')
     cur = weeks[-1]
     open(a.out, 'w', encoding='utf-8').write(render(cur, started))
     txt = line_text(cur)

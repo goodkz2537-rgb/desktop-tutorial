@@ -1,0 +1,91 @@
+{
+ "id": "battle",
+ "title": "Battle iPhone",
+ "days": [
+  "2026-12-26",
+  "2026-12-27"
+ ],
+ "total_per_day": 1000,
+ "portion_source": "%portion ในไฟล์ Tactical Target WK51",
+ "portion": {
+  "BMA I - North West": 0.13517665130568357,
+  "BMA II - South West": 0.09370199692780339,
+  "BMA III - North East": 0.11367127496159754,
+  "BMA IV - South East": 0.11981566820276497,
+  "BMA V - Central": 0.10445468509984639,
+  "UPC - Central": 0.03686635944700461,
+  "UPC - Central Northeast": 0.02457757296466974,
+  "UPC - East": 0.07834101382488479,
+  "UPC - Lower North": 0.018433179723502304,
+  "UPC - Lower Northeast": 0.0445468509984639,
+  "UPC - Lower South": 0.02457757296466974,
+  "UPC - Upper North": 0.05069124423963134,
+  "UPC - Upper Northeast": 0.0445468509984639,
+  "UPC - Upper South": 0.059907834101382486,
+  "UPC - West": 0.05069124423963134
+ },
+ "target_per_day": {
+  "BMA I - North West": 135,
+  "BMA II - South West": 94,
+  "BMA III - North East": 114,
+  "BMA IV - South East": 120,
+  "BMA V - Central": 104,
+  "UPC - Central": 37,
+  "UPC - Central Northeast": 25,
+  "UPC - East": 78,
+  "UPC - Lower North": 18,
+  "UPC - Lower Northeast": 44,
+  "UPC - Lower South": 25,
+  "UPC - Upper North": 51,
+  "UPC - Upper Northeast": 44,
+  "UPC - Upper South": 60,
+  "UPC - West": 51
+ },
+ "groups": [
+  {
+   "key": "g100",
+   "label": "Target 100+ / วัน",
+   "min": 100,
+   "max": null,
+   "who": "Area",
+   "prize": 1500,
+   "areas": [
+    "BMA I - North West",
+    "BMA IV - South East",
+    "BMA III - North East",
+    "BMA V - Central"
+   ]
+  },
+  {
+   "key": "g50",
+   "label": "Target 50–99 / วัน",
+   "min": 50,
+   "max": 99,
+   "who": "AM",
+   "prize": 1000,
+   "areas": [
+    "BMA II - South West",
+    "UPC - East",
+    "UPC - Upper South",
+    "UPC - Upper North",
+    "UPC - West"
+   ]
+  },
+  {
+   "key": "g0",
+   "label": "Target ต่ำกว่า 50 / วัน",
+   "min": 0,
+   "max": 49,
+   "who": "AM",
+   "prize": 500,
+   "areas": [
+    "UPC - Lower Northeast",
+    "UPC - Upper Northeast",
+    "UPC - Central",
+    "UPC - Central Northeast",
+    "UPC - Lower South",
+    "UPC - Lower North"
+   ]
+  }
+ ]
+}
