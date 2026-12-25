@@ -161,6 +161,10 @@ def build_battle(S, allsales, times, asof_all):
     if missing:
         sys.exit('Areas missing from battle groups: %s' % missing)
     nshop = collections.Counter(s[3] for s in S)
+    tm_area = collections.Counter()
+    for x in S:
+        tm_area[x[3]] += x[5]
+    sact = collections.defaultdict(collections.Counter)
     act = collections.defaultdict(collections.Counter)
     sold = collections.defaultdict(lambda: collections.defaultdict(set))
     day_last = {}
@@ -169,6 +173,7 @@ def build_battle(S, allsales, times, asof_all):
             a = S[x[0]][3]
             act[a][t.day] += 1
             sold[a][t.day].add(x[0])
+            sact[x[0]][t.day] += 1
             day_last[t.day] = max(day_last.get(t.day, t), t)
     areas = [{'a': a, 't': cfg['target_per_day'][a], 'g': gof[a], 'shops': nshop[a]}
              for a in sorted(gof, key=lambda a: -cfg['target_per_day'][a])]
@@ -176,6 +181,9 @@ def build_battle(S, allsales, times, asof_all):
             'groups': cfg['groups'], 'areas': areas,
             'act': {a: dict(c) for a, c in act.items()},
             'sold': {a: {d: len(v) for d, v in c.items()} for a, c in sold.items()},
+            # shops: [code, shop, region, area, daily target (Area battle target x shop's WK51 share), {day: units}]
+            'shops': [[x[0], x[1], x[2], x[3], round(cfg['target_per_day'][x[3]] * x[5] / tm_area[x[3]], 2),
+                       dict(sact.get(i, {}))] for i, x in enumerate(S)],
             'asof': asof_all.strftime('%Y-%m-%d %H:%M'),
             'dayLast': {d: v.strftime('%H:%M') for d, v in day_last.items()}}
 

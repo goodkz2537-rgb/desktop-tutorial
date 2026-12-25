@@ -67,6 +67,19 @@ tr.win td{background:rgba(201,162,39,.16)}tr.win td:first-child{box-shadow:inset
   <div class="wrap" id="t-two"></div>
 </section>
 
+<section class="card" id="shops">
+  <div class="bar"><h2 class="h2" id="s-title">รายสาขา</h2><div class="flt"><button class="btn" type="button" id="s-csv">⬇️ Export CSV</button><button class="btn" type="button" data-cap="shops" data-title="รายสาขา">📷 Capture</button></div></div>
+  <p class="note">Target สาขา = Target วันของ Area × สัดส่วนสาขาใน Area ตามที่ใช้ใน WK51 (Target เดือน Dec ของสาขา ÷ ของทั้ง Area) · เรียงตาม %Achieve ของวันที่เลือก</p>
+  <div class="flt" style="margin-bottom:8px">
+    <label class="flab">กลุ่ม <select id="s-g"></select></label>
+    <label class="flab">Region <select id="s-r"></select></label>
+    <label class="flab">Area <select id="s-a"></select></label>
+    <label class="flab"><input type="checkbox" id="s-zero"> เฉพาะสาขาที่ยังไม่มียอด</label>
+    <span class="sm" id="s-n"></span>
+  </div>
+  <div class="wrap" id="t-shop"></div>
+</section>
+
 <style>
 .foot{font-size:var(--cap);color:var(--mut)}.foot summary{cursor:pointer}.foot li{line-height:1.6}
 .lbox{position:fixed;top:14px;right:14px;z-index:50;display:flex;flex-direction:column;align-items:flex-end}
@@ -163,8 +176,40 @@ function render(){
   $('t-sum').innerHTML=`<table class="sumtbl"><thead><tr><th class="l">กลุ่ม</th>${DAYS.map(d=>`<th class="l">${esc(dLabel(d))}</th>`).join('')}</tr></thead><tbody>${rows}<tr class="tot"><td class="l">Voucher ที่ประกาศแล้ว</td><td class="l" colspan="${DAYS.length}">${f0(vt)} บาท (สูงสุด ${f0(D.groups.reduce((s,g)=>s+g.prize,0)*DAYS.length)} บาท)</td></tr></tbody></table>`;
   const two=A.map(a=>({...a,days:DAYS.map(d=>act(a,d)),ac:act(a,'all'),tg:tgt(a,'all')})).map(o=>({...o,p:pct(o.ac,o.tg)})).sort((x,y)=>(y.p??-1)-(x.p??-1));
   $('t-two').innerHTML=`<table><thead><tr><th class="l">Area</th><th class="l">กลุ่ม</th><th>Target/วัน</th>${DAYS.map(d=>`<th>${esc(dLabel(d))}</th>`).join('')}<th>รวม</th><th>%Achieve 2 วัน</th></tr></thead><tbody>${two.map(o=>`<tr><td class="l">${esc(o.a)}</td><td class="l">${esc(D.groups.find(g=>g.key===o.g).label)}</td><td>${f0(o.t)}</td>${o.days.map((v,i)=>`<td>${f0(v)} ${started(DAYS[i])?`<span class="sm">(${fp(pct(v,o.t))})</span>`:''}</td>`).join('')}<td><b>${f0(o.ac)}</b></td><td>${pill(o.p)}</td></tr>`).join('')}</tbody></table>`;
+  renderShops();
   $('ltext').textContent=lineText();
 }
+const SH=D.shops,gOf=Object.fromEntries(A.map(a=>[a.a,a.g])),gLab=k=>D.groups.find(g=>g.key===k).label;
+const sf={g:'',r:'',a:'',zero:false};
+const f1=n=>n==null?'—':(Math.round(n*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const opt=(el,list,v,all)=>{el.innerHTML=`<option value="">${all}</option>`+list.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('')};
+function shopRows(){
+  const ds=day==='all'?DAYS:[day];
+  return SH.filter(s=>(!sf.g||gOf[s[3]]===sf.g)&&(!sf.r||s[2]===sf.r)&&(!sf.a||s[3]===sf.a))
+    .map(s=>{const ac=ds.reduce((t,d)=>t+(s[5][d]||0),0),tg=s[4]*ds.length;return {c:s[0],n:s[1],r:s[2],a:s[3],g:gOf[s[3]],ac,tg,p:pct(ac,tg)}})
+    .filter(o=>!sf.zero||o.ac===0)
+    .sort((x,y)=>Math.round((y.p??-1)*10)-Math.round((x.p??-1)*10)||y.ac-x.ac||y.tg-x.tg);
+}
+function renderShops(){
+  opt($('s-g'),D.groups.map(g=>[g.key,g.label]),sf.g,'ทุกกลุ่ม');
+  opt($('s-r'),[...new Set(SH.map(s=>s[2]))].sort().map(r=>[r,r]),sf.r,'ทุก Region');
+  opt($('s-a'),A.filter(a=>(!sf.g||a.g===sf.g)&&(!sf.r||SH.some(s=>s[3]===a.a&&s[2]===sf.r))).map(a=>[a.a,a.a]),sf.a,'ทุก Area');
+  $('s-zero').checked=sf.zero;
+  const r=shopRows(),ta=r.reduce((t,o)=>t+o.ac,0),tt=r.reduce((t,o)=>t+o.tg,0);
+  $('s-title').innerHTML=`รายสาขา · ${day==='all'?'รวม 2 วัน':esc(dLabel(day))} ${status(day)}`;
+  $('s-n').textContent=`${r.length} สาขา`;
+  $('t-shop').innerHTML=`<table><thead><tr><th class="l">Rank</th><th class="l">Shop Code</th><th class="l">Shop</th><th class="l">Area</th><th class="l">กลุ่ม</th><th>Target${day==='all'?' 2 วัน':' วัน'}</th><th>Actual</th><th>%Achieve</th><th>Gap</th></tr></thead><tbody>${r.map((o,i)=>`<tr><td class="l"><span class="rk">${i+1}</span></td><td class="l">${esc(o.c)}</td><td class="l">${esc(o.n)}</td><td class="l">${esc(o.a)}</td><td class="l sm">${esc(gLab(o.g))}</td><td>${f1(o.tg)}</td><td>${f0(o.ac)}</td><td>${pill(o.p)}</td><td>${sg(o.ac-o.tg)}</td></tr>`).join('')}<tr class="tot"><td class="l" colspan="5">รวม ${r.length} สาขา</td><td>${f0(tt)}</td><td>${f0(ta)}</td><td>${pill(pct(ta,tt))}</td><td>${sg(ta-tt)}</td></tr></tbody></table>`;
+}
+$('s-g').onchange=e=>{sf.g=e.target.value;sf.a='';renderShops()};
+$('s-r').onchange=e=>{sf.r=e.target.value;sf.a='';renderShops()};
+$('s-a').onchange=e=>{sf.a=e.target.value;renderShops()};
+$('s-zero').onchange=e=>{sf.zero=e.target.checked;renderShops()};
+$('s-csv').onclick=()=>{
+  const q=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+  const rows=[['Rank','Shop Code','Shop','Region','Area','Group','Target','Actual','%Achieve','Gap']].concat(shopRows().map((o,i)=>[i+1,o.c,o.n,o.r,o.a,gLab(o.g),(Math.round(o.tg*10)/10),o.ac,o.p==null?'':o.p.toFixed(1),Math.round(o.ac-o.tg)]));
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Battle_iPhone_shops_${day}.csv`;document.body.appendChild(a);a.click();a.remove();
+};
 function lineText(){
   const ds=day==='all'?DAYS.filter(started):[day];
   if(day==='all'){
