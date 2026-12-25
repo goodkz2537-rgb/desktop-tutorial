@@ -69,7 +69,7 @@ tr.win td{background:rgba(201,162,39,.16)}tr.win td:first-child{box-shadow:inset
 
 <section class="card" id="shops">
   <div class="bar"><h2 class="h2" id="s-title">รายสาขา</h2><div class="flt"><button class="btn" type="button" id="s-csv">⬇️ Export CSV</button><button class="btn" type="button" data-cap="shops" data-title="รายสาขา">📷 Capture</button></div></div>
-  <p class="note">Target สาขา = Target วันของ Area × สัดส่วนสาขาใน Area ตามที่ใช้ใน WK51 (Target เดือน Dec ของสาขา ÷ ของทั้ง Area) · เรียงตาม %Achieve ของวันที่เลือก</p>
+  <p class="note">Target สาขา = Target วันของ Area × สัดส่วนสาขาใน Area ตามที่ใช้ใน WK51 (Target เดือน Dec ของสาขา ÷ ของทั้ง Area) แสดง Target ปัดเป็นจำนวนเต็ม แต่ %Achieve และ Gap คิดจาก Target จริง (มีทศนิยม) · เรียงตาม %Achieve ของวันที่เลือก</p>
   <div class="flt" style="margin-bottom:8px">
     <label class="flab">กลุ่ม <select id="s-g"></select></label>
     <label class="flab">Region <select id="s-r"></select></label>
@@ -198,7 +198,7 @@ function renderShops(){
   const r=shopRows(),ta=r.reduce((t,o)=>t+o.ac,0),tt=r.reduce((t,o)=>t+o.tg,0);
   $('s-title').innerHTML=`รายสาขา · ${day==='all'?'รวม 2 วัน':esc(dLabel(day))} ${status(day)}`;
   $('s-n').textContent=`${r.length} สาขา`;
-  $('t-shop').innerHTML=`<table><thead><tr><th class="l">Rank</th><th class="l">Shop Code</th><th class="l">Shop</th><th class="l">Area</th><th class="l">กลุ่ม</th><th>Target${day==='all'?' 2 วัน':' วัน'}</th><th>Actual</th><th>%Achieve</th><th>Gap</th></tr></thead><tbody>${r.map((o,i)=>`<tr><td class="l"><span class="rk">${i+1}</span></td><td class="l">${esc(o.c)}</td><td class="l">${esc(o.n)}</td><td class="l">${esc(o.a)}</td><td class="l sm">${esc(gLab(o.g))}</td><td>${f1(o.tg)}</td><td>${f0(o.ac)}</td><td>${pill(o.p)}</td><td>${sg(o.ac-o.tg)}</td></tr>`).join('')}<tr class="tot"><td class="l" colspan="5">รวม ${r.length} สาขา</td><td>${f0(tt)}</td><td>${f0(ta)}</td><td>${pill(pct(ta,tt))}</td><td>${sg(ta-tt)}</td></tr></tbody></table>`;
+  $('t-shop').innerHTML=`<table><thead><tr><th class="l">Rank</th><th class="l">Shop Code</th><th class="l">Shop</th><th class="l">Area</th><th class="l">กลุ่ม</th><th>Target${day==='all'?' 2 วัน':' วัน'}</th><th>Actual</th><th>%Achieve</th><th>Gap</th></tr></thead><tbody>${r.map((o,i)=>`<tr><td class="l"><span class="rk">${i+1}</span></td><td class="l">${esc(o.c)}</td><td class="l">${esc(o.n)}</td><td class="l">${esc(o.a)}</td><td class="l sm">${esc(gLab(o.g))}</td><td>${f0(o.tg)}</td><td>${f0(o.ac)}</td><td>${pill(o.p)}</td><td>${sg(o.ac-o.tg)}</td></tr>`).join('')}<tr class="tot"><td class="l" colspan="5">รวม ${r.length} สาขา</td><td>${f0(tt)}</td><td>${f0(ta)}</td><td>${pill(pct(ta,tt))}</td><td>${sg(ta-tt)}</td></tr></tbody></table>`;
 }
 $('s-g').onchange=e=>{sf.g=e.target.value;sf.a='';renderShops()};
 $('s-r').onchange=e=>{sf.r=e.target.value;sf.a='';renderShops()};
@@ -206,7 +206,7 @@ $('s-a').onchange=e=>{sf.a=e.target.value;renderShops()};
 $('s-zero').onchange=e=>{sf.zero=e.target.checked;renderShops()};
 $('s-csv').onclick=()=>{
   const q=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
-  const rows=[['Rank','Shop Code','Shop','Region','Area','Group','Target','Actual','%Achieve','Gap']].concat(shopRows().map((o,i)=>[i+1,o.c,o.n,o.r,o.a,gLab(o.g),(Math.round(o.tg*10)/10),o.ac,o.p==null?'':o.p.toFixed(1),Math.round(o.ac-o.tg)]));
+  const rows=[['Rank','Shop Code','Shop','Region','Area','Group','Target','Actual','%Achieve','Gap']].concat(shopRows().map((o,i)=>[i+1,o.c,o.n,o.r,o.a,gLab(o.g),Math.round(o.tg),o.ac,o.p==null?'':o.p.toFixed(1),Math.round(o.ac-o.tg)]));
   const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Battle_iPhone_shops_${day}.csv`;document.body.appendChild(a);a.click();a.remove();
 };
