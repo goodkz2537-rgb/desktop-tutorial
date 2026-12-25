@@ -14,7 +14,7 @@ Inputs that do not change during the week live next to this script:
                       code -> [PRODUCT_TYPE, CUSTOM_MODEL, CUSTOM_CAPACITY]
   head.part / body.part / script.part   page template (script.part holds __DATA__)
 """
-import argparse, collections, csv, datetime, json, os, sys
+import argparse, collections, csv, datetime, glob, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAM = ['18 Pro Max', '18 Pro', 'Duo', '17 Pro Max', '17 Pro', '17', 'Air', '17e', '16 Series', '15', 'N- อื่นๆ']
@@ -63,16 +63,25 @@ def classify(code, desc, master):
     return fam, (CAPS.index(cap) if cap in CAPS else -1)
 
 
-def build(sales_path, stock_path):
-    S = load('shops_dec.json')
-    tgt = load('target_wk51.json')
-    master = load('iphone_master.json')
-    start = datetime.date.fromisoformat(tgt['start'])
-    days = [start + datetime.timedelta(i) for i in range(7)]
-    idx = {s[0]: i for i, s in enumerate(S)}
+def load_targets():
+    T = []
+    for f in sorted(glob.glob(os.path.join(HERE, 'target_wk*.json'))):
+        t = json.load(open(f, encoding='utf-8'))
+        t['start_date'] = datetime.date.fromisoformat(t['start'])
+        T.append(t)
+    return sorted(T, key=lambda t: t['start_date'])
 
-    sales, asof, unmapped, new_codes = [], None, 0, collections.Counter()
-    day_last = {}
+
+def build(sales_path, stock_path):
+    """Return ([D per week that has started], new_codes). Sales are read once for all weeks."""
+    S = load('shops_dec.json')
+    master = load('iphone_master.json')
+    idx = {s[0]: i for i, s in enumerate(S)}
+    targets = load_targets()
+    mtd_from = datetime.date(2026, 12, 14)
+    last_day = max(t['start_date'] for t in targets) + datetime.timedelta(6)
+
+    allsales, unmapped, new_codes, times = [], 0, collections.Counter(), []
     for r in read_csv(sales_path):
         if r.get('ORDER_STATUS') != 'Payment':
             continue
@@ -83,20 +92,21 @@ def build(sales_path, stock_path):
         if code not in master:
             new_codes[r['DESCRIPTION']] += 1
         t = datetime.datetime.strptime(r['BILL_DATE'], '%m/%d/%Y %I:%M:%S %p')
-        if t.date() not in days:
+        if not (mtd_from <= t.date() <= last_day):
             continue
         if r['SHOP_CODE'] not in idx:
             unmapped += int(r['QTY'] or 1)
             continue
         for _ in range(int(r['QTY'] or 1)):
-            sales.append([idx[r['SHOP_CODE']], t.day, t.hour, *inf])
-        asof = max(asof or t, t)
-        day_last[t.day] = max(day_last.get(t.day, t), t)
-    if asof is None:
-        sys.exit('No iPhone sales for %s..%s in %s' % (days[0], days[-1], sales_path))
+            allsales.append([idx[r['SHOP_CODE']], t.day, t.hour, *inf])
+            times.append(t)
+    if not allsales:
+        sys.exit('No iPhone sales from %s in %s' % (mtd_from, sales_path))
+    asof_all = max(times)
+    no_mtd = min(times).date() > mtd_from
 
     # MTD up to 13 Dec = By Shop file MTD (to 15 Dec) - its 15 Dec actual - 14 Dec from daily sales
-    d14 = collections.Counter(s[0] for s in sales if s[1] == 14)
+    d14 = collections.Counter(s[0] for s in allsales if s[1] == 14)
     base = [max(0, s[7] - s[9] - d14[i]) for i, s in enumerate(S)]
 
     stk = collections.Counter()
@@ -109,19 +119,35 @@ def build(sales_path, stock_path):
         inf = classify((r.get('PRODUCT_CODE') or '').strip(), r.get('PRODUCT_NAME', ''), master)
         if inf:
             stk[(idx[r['SHOP_CODE']], *inf)] += n
+    stock = [[a, b, c, n] for (a, b, c), n in stk.items()]
 
     tm_area = collections.Counter()
     for s in S:
         tm_area[s[3]] += s[5]
-    missing = sorted({s[3] for s in S} - set(tgt['areas']))
-    if missing:
-        sys.exit('Areas missing from target file: %s' % missing)
-    tw = [[round(tgt['areas'][s[3]][d] * s[5] / tm_area[s[3]], 4) for d in range(7)] for s in S]
-    shops = [s[:10] + [base[i], tw[i]] for i, s in enumerate(S)]
-    D = {'shops': shops, 'sales': sales, 'stock': [[a, b, c, n] for (a, b, c), n in stk.items()],
-         'fam': FAM, 'caps': CAPS, 'asof': asof.strftime('%Y-%m-%d %H:%M'), 'unmapped': unmapped,
-         'dayLast': {d: v.strftime('%H:%M') for d, v in day_last.items()}}
-    return D, new_codes
+    out = []
+    started = [{'week': t['week'], 'start': t['start_date'].day} for t in targets if t['start_date'] <= asof_all.date()]
+    for tgt in targets:
+        st = tgt['start_date']; en = st + datetime.timedelta(6)
+        if st > asof_all.date():
+            continue
+        missing = sorted({s[3] for s in S} - set(tgt['areas']))
+        if missing:
+            sys.exit('Areas missing from %s target: %s' % (tgt['week'], missing))
+        wk_times = [t for t in times if st <= t.date() <= en]
+        if not wk_times:
+            print('skip %s: no sales in file for %s..%s' % (tgt['week'], st, en)); continue
+        keep = [k for k, t in enumerate(times) if t.date() <= en]
+        sales = [allsales[k] for k in keep]
+        day_last = {}
+        for t in wk_times:
+            day_last[t.day] = max(day_last.get(t.day, t), t)
+        tw = [[round(tgt['areas'][s[3]][d] * s[5] / tm_area[s[3]], 4) for d in range(7)] for s in S]
+        out.append({'shops': [s[:10] + [base[i], tw[i]] for i, s in enumerate(S)], 'sales': sales,
+                    'stock': stock, 'fam': FAM, 'caps': CAPS, 'week': tgt['week'], 'start': st.day,
+                    'note': tgt.get('note', ''), 'noMtd': no_mtd,
+                    'asof': max(wk_times).strftime('%Y-%m-%d %H:%M'), 'unmapped': unmapped,
+                    'dayLast': {d: v.strftime('%H:%M') for d, v in day_last.items()}})
+    return out, new_codes, started
 
 
 def line_text(D):
@@ -129,7 +155,8 @@ def line_text(D):
     S, sales = D['shops'], D['sales']
     asof = datetime.datetime.strptime(D['asof'], '%Y-%m-%d %H:%M')
     day = asof.day
-    k = day - 14
+    k = day - D['start']
+    wk, st = D['week'], D['start']
     pct = lambda a, b: a / b * 100 if b else None
     fp = lambda p: '—' if p is None else '%.1f%%' % p
     f0 = lambda n: '{:,}'.format(round(n))
@@ -148,8 +175,8 @@ def line_text(D):
     n = len(A)
     ar = lambda a: '%s %s/%s = %s' % (a['key'], f0(a['ad']), f0(a['td']), fp(a['p']))
     tm = D.get('dayLast', {}).get(day) or asof.strftime('%H:%M')
-    t = ['iPhone WK51 (14–20 Dec) — %s %d Dec' % (DN[asof.weekday()], day),
-         'Data as of %02d/12 %s น. · WK51' % (day, tm), '',
+    t = ['iPhone %s (%d–%d Dec) — %s %d Dec' % (wk, st, st + 6, DN[asof.weekday()], day),
+         'Data as of %02d/12 %s น. · %s' % (day, tm, wk), '',
          '🎯 วันนี้: Target %s · Actual %s' % (f0(td), f0(tot)),
          '%%Ach Day %s · Gap %s' % (fp(pct(tot, td)), sg(tot - td)), '', '',
          '📍 Region (วันนี้)'] + ['%s: %s / %s = %s' % (g['key'], f0(g['ad']), f0(g['td']), fp(g['p'])) for g in regs]
@@ -160,24 +187,51 @@ def line_text(D):
     return '\n'.join(t)
 
 
+def render(D, weeks):
+    wk, st = D['week'], D['start']
+    pages = ''.join('<a class="page%s" href="%s"%s>🎯 iPhone %s<small>%d–%d Dec</small></a>' % (
+        ' cur' if w['week'] == wk else '', w['week'].lower() + '.html',
+        ' aria-current="page"' if w['week'] == wk else '', w['week'], w['start'], w['start'] + 6) for w in weeks)
+    a = D['shops']
+    tday = [round(sum(s[11][d] for s in a)) for d in range(7)]
+    tnote = ('%s: เป้ารายวันของแต่ละ Area (จ.–ศ. %s/วัน · ส.–อา. %s/วัน · รวม %s) กระจายลงร้านตามสัดส่วน Target เดือน Dec '
+             'ของร้านใน Area เดียวกัน (ผลรวมรายร้านเท่ากับเป้า Area พอดี)') % (
+        D['note'] or ('Target ' + wk),
+        '{:,}'.format(tday[0]), '{:,}'.format(tday[5]), '{:,}'.format(sum(tday)))
+    rep = {'__WK__': wk, '__RANGE__': '%d–%d Dec' % (st, st + 6), '__START__': str(st),
+           '__TNOTE__': D['note'] or ('Target ' + wk), '__TARGETNOTE__': tnote, '__PAGES__': pages}
+    html = ''
+    for part in ('head.part', 'body.part'):
+        t = open(os.path.join(HERE, part), encoding='utf-8').read()
+        for k, v in rep.items():
+            t = t.replace(k, v)
+        html += t
+    return html + open(os.path.join(HERE, 'script.part'), encoding='utf-8').read().replace(
+        '__DATA__', json.dumps(D, ensure_ascii=False, separators=(',', ':')))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--sales', required=True)
     ap.add_argument('--stock', required=True)
-    ap.add_argument('--out', default=os.path.join(HERE, '..', 'index.html'))
+    ap.add_argument('--out', default=os.path.join(HERE, '..', 'index.html'),
+                    help='index page (current week); wkNN.html pages go next to it')
     ap.add_argument('--line', default=None)
     a = ap.parse_args()
-    D, new_codes = build(a.sales, a.stock)
-    page = (open(os.path.join(HERE, 'head.part'), encoding='utf-8').read()
-            + open(os.path.join(HERE, 'body.part'), encoding='utf-8').read()
-            + open(os.path.join(HERE, 'script.part'), encoding='utf-8').read().replace(
-                '__DATA__', json.dumps(D, ensure_ascii=False, separators=(',', ':'))))
-    open(a.out, 'w', encoding='utf-8').write(page)
-    txt = line_text(D)
+    weeks, new_codes, started = build(a.sales, a.stock)
+    if not weeks:
+        sys.exit('No week has started yet for the sales in the file')
+    outdir = os.path.dirname(os.path.abspath(a.out))
+    for D in weeks:
+        open(os.path.join(outdir, D['week'].lower() + '.html'), 'w', encoding='utf-8').write(render(D, started))
+    cur = weeks[-1]
+    open(a.out, 'w', encoding='utf-8').write(render(cur, started))
+    txt = line_text(cur)
     if a.line:
         open(a.line, 'w', encoding='utf-8').write(txt)
-    print('asof', D['asof'], '| sales', len(D['sales']), '| stock', sum(x[3] for x in D['stock']),
-          '| unmapped shop units', D['unmapped'])
+    print('asof', cur['asof'], '| week', cur['week'], '| sales', sum(1 for x in cur['sales'] if x[1] >= cur['start']),
+          '| stock', sum(x[3] for x in cur['stock']), '| unmapped shop units', cur['unmapped'],
+          '| pages', ','.join(w['week'] for w in weeks), '| MTD', 'off' if cur['noMtd'] else 'on')
     if new_codes:
         print('codes not in MAT_DATA (classified by description):', dict(new_codes))
     print('-----')

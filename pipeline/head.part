@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iPhone WK51</title>
-<meta name="claude:search" content="Dashboard ยอดขาย iPhone WK51 ของ Retail WW: เทียบ Target กับ Actual รายวัน WTD และ MTD พร้อมยอดรายชั่วโมง รายรุ่น และ Stock แยกตาม Region, Area, Type Shop และร้าน มีตัวกรอง จัดอันดับ TOP/BOTTOM และสร้างข้อความสรุปสำหรับ LINE หน้าตาแบบ hero สีดำ การ์ด KPI ขอบน้ำเงิน และตารางแบบ scorecard">
+<title>iPhone __WK__</title>
+<meta name="claude:search" content="Dashboard ยอดขาย iPhone รายสัปดาห์ (WK51, WK52) ของ Retail WW: เทียบ Target กับ Actual รายวัน WTD และ MTD พร้อมยอดรายชั่วโมง รายรุ่น และ Stock แยกตาม Region, Area, Type Shop และร้าน มีตัวกรอง จัดอันดับ TOP/BOTTOM และสร้างข้อความสรุปสำหรับ LINE หน้าตาแบบ hero สีดำ การ์ด KPI ขอบน้ำเงิน และตารางแบบ scorecard">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -65,5 +65,7 @@ tr.bot td{background:rgba(255,59,48,.09)}tr.bot td:first-child{box-shadow:inset 
 .pages{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .page{font:700 var(--body) 'Sarabun',sans-serif;display:flex;flex-direction:column;align-items:flex-start;padding:8px 18px;border-radius:14px;border:2px solid #fff;background:#fff;color:var(--blue);line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .page small{font-size:var(--cap);font-weight:400;opacity:.85}
+a.page{text-decoration:none;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.55);box-shadow:none}a.page:hover{background:rgba(255,255,255,.25)}
+.page.cur{background:#fff;color:var(--blue);border-color:#fff}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.phones{width:220px}.ring{width:110px;height:110px}}
 </style>
