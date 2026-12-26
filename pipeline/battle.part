@@ -34,7 +34,7 @@ tr.win td{background:rgba(201,162,39,.16)}tr.win td:first-child{box-shadow:inset
 
 <section class="card">
   <h2 class="h2">⚔️ กติกา Battle</h2>
-  <p class="note">เป้ารวม __TOTAL__ เครื่อง/วัน ใช้ __PSRC__ · แบ่ง 15 Area เป็น 3 กลุ่มตามลำดับ Target (6 / 5 / 4 Area) · <b>Voucher จ่ายเฉพาะวันที่ยอดรวมทุก Area ได้ __GATE__ เครื่องขึ้นไป</b> · จัดอันดับในกลุ่มตาม %Achieve ของวันนั้น (Actual ÷ Target วัน) · %Ach เท่ากันให้ Area ที่ขายได้มากกว่าชนะ · ประกาศผู้ชนะแยกทุกวัน</p>
+  <p class="note">เป้ารวม __TOTAL__ เครื่อง/วัน แบ่งให้แต่ละ Area ตาม __PSRC__ · จัดอันดับในกลุ่มตาม %Achieve ของวันนั้น (Actual ÷ Target วัน) · %Ach เท่ากันให้ Area ที่ขายได้มากกว่าชนะ · ประกาศผู้ชนะแยกทุกวัน</p>
   <div class="rules" id="rules"></div>
   <div class="flt" style="margin-top:14px">
     <div class="bseg" role="group" aria-label="เลือกวัน" id="dayseg"></div>
@@ -69,7 +69,7 @@ tr.win td{background:rgba(201,162,39,.16)}tr.win td:first-child{box-shadow:inset
 
 <section class="card" id="shops">
   <div class="bar"><h2 class="h2" id="s-title">รายสาขา</h2><div class="flt"><button class="btn" type="button" id="s-csv">⬇️ Export CSV</button><button class="btn" type="button" data-cap="shops" data-title="รายสาขา">📷 Capture</button></div></div>
-  <p class="note">Target สาขา = Target วันของ Area × สัดส่วนสาขาใน Area แบบเดียวกับหน้า WK51 · WK52 (Target เดือน Dec ของสาขา ÷ ของทั้ง Area) แสดง Target ปัดเป็นจำนวนเต็ม แต่ %Achieve และ Gap คิดจาก Target จริง (มีทศนิยม) · เรียงตาม %Achieve ของวันที่เลือก</p>
+  <p class="note">Target สาขา = Target วันของ Area × สัดส่วนสาขาใน Area ตามที่ใช้ใน WK51 (Target เดือน Dec ของสาขา ÷ ของทั้ง Area) แสดง Target ปัดเป็นจำนวนเต็ม แต่ %Achieve และ Gap คิดจาก Target จริง (มีทศนิยม) · เรียงตาม %Achieve ของวันที่เลือก</p>
   <div class="flt" style="margin-bottom:8px">
     <label class="flab">กลุ่ม <select id="s-g"></select></label>
     <label class="flab">Region <select id="s-r"></select></label>
@@ -117,9 +117,8 @@ tr.win td{background:rgba(201,162,39,.16)}tr.win td:first-child{box-shadow:inset
 <details class="foot">
   <summary>นิยามและหมายเหตุ</summary>
   <ul>
-    <li>Target วันของแต่ละ Area = __PSRC__ (รวม __TOTAL__ เครื่อง/วัน) ใช้เป้าเดียวกันทั้งวันที่ 26 และ 27 Dec</li>
-    <li>แบ่งกลุ่มตามลำดับ Target วัน: 6 Area แรก · 5 Area ถัดไป · 4 Area สุดท้าย</li>
-    <li>เงื่อนไขรางวัล: ยอด iPhone รวมทุก Area ของวันนั้นต้องได้ __GATE__ เครื่องขึ้นไป ถ้าไม่ถึง วันนั้นไม่มีผู้ได้ Voucher ทุกกลุ่ม</li>
+    <li>Target วันของแต่ละ Area = __TOTAL__ × __PSRC__ (ปัดเศษให้รวมได้ __TOTAL__ พอดี) ใช้เป้าเดียวกันทั้งวันที่ 26 และ 27 Dec</li>
+    <li>แบ่งกลุ่มตาม Target วัน: 100 เครื่องขึ้นไป · 50–99 เครื่อง · ต่ำกว่า 50 เครื่อง</li>
     <li>Actual = ยอด iPhone (APPLE IPHONE · FOR SALES ตาม MAT_DATA) จาก Daily Sale Report ตามเวลาออกบิล ไม่นับ Credit Note · นับเฉพาะ 237 ร้านในรายชื่อ</li>
     <li>ร้านที่ขายแล้ว = จำนวนร้านใน Area ที่มียอด iPhone อย่างน้อย 1 เครื่องในวันนั้น</li>
   </ul>
@@ -148,8 +147,6 @@ let day=DAYS.includes(ASD)?ASD:(D.asof.slice(0,10)<D.days[0]?DAYS[0]:'all');
 const A=D.areas,byG=k=>A.filter(a=>a.g===k);
 const act=(a,d)=>d==='all'?DAYS.reduce((s,x)=>s+((D.act[a.a]||{})[x]||0),0):((D.act[a.a]||{})[d]||0);
 const sold=(a,d)=>(D.sold[a.a]||{})[d]||0;
-const GATE=D.gate||0,dayTot=d=>A.reduce((s,a)=>s+act(a,d),0),gateOk=d=>dayTot(d)>=GATE;
-const gateTxt=d=>!GATE?'':gateOk(d)?`✅ ยอดรวม ${f0(dayTot(d))} ผ่านเงื่อนไข ${f0(GATE)} แล้ว`:final(d)?`❌ ยอดรวม ${f0(dayTot(d))} ไม่ถึง ${f0(GATE)} · ไม่มีผู้ได้ Voucher`:`ยอดรวม ${f0(dayTot(d))} · ยังขาด ${f0(GATE-dayTot(d))} ถึงจะได้รางวัล`;
 const tgt=(a,d)=>d==='all'?a.t*DAYS.length:a.t;
 function rank(list,d){return list.map(a=>({...a,ac:act(a,d),tg:tgt(a,d)})).map(o=>({...o,p:pct(o.ac,o.tg)})).sort((x,y)=>Math.round((y.p??-1)*10)-Math.round((x.p??-1)*10)||y.ac-x.ac||x.a.localeCompare(y.a))}
 function ring(p){
@@ -159,24 +156,24 @@ function ring(p){
 function status(d){return d==='all'?'':final(d)?'<span class="done">จบวันแล้ว</span>':started(d)?`<span class="live">LIVE ${esc(D.asof.slice(11))}</span>`:'<span class="done" style="background:#8e8e93">ยังไม่เริ่ม</span>'}
 function render(){
   $('dayseg').innerHTML=DAYS.map(d=>`<button type="button" data-d="${d}" class="${day===d?'on':''}">${esc(dLabel(d))}</button>`).join('')+`<button type="button" data-d="all" class="${day==='all'?'on':''}">รวม 2 วัน</button>`;
-  $('rules').innerHTML=(GATE?`<div class="rule" style="border-color:#c9a227;background:#fff7d6"><b>🎁 เงื่อนไขรางวัล</b>ยอดรวมทุก Area ต่อวัน<div class="v">≥ ${f0(GATE)} เครื่อง</div></div>`:'')+D.groups.map(g=>`<div class="rule"><b>${esc(g.label)} · ${g.areas.length} Area</b><span class="sm">Target ${(()=>{const t=byG(g.key).map(x=>x.t);return f0(Math.min(...t))+'–'+f0(Math.max(...t))})()} / วัน</span><br>🥇 ${g.who==='Area'?'Area':'AM'} ที่ Achieve สูงสุด<div class="v">Voucher ${f0(g.prize)} / วัน</div></div>`).join('');
+  $('rules').innerHTML=D.groups.map(g=>`<div class="rule"><b>${esc(g.label)} · ${g.areas.length} Area</b>🥇 ${g.who==='Area'?'Area':'AM'} ที่ Achieve สูงสุด<div class="v">Voucher ${f0(g.prize)} / วัน</div></div>`).join('');
   const ta=A.reduce((s,a)=>s+act(a,day),0),tt=A.reduce((s,a)=>s+tgt(a,day),0),p=pct(ta,tt);
   const nos=day==='all'?null:A.reduce((s,a)=>s+(a.shops-sold(a,day)),0);
   ring(p);$('h-asof').textContent=`${AS.getDate()} Dec ${D.asof.slice(11)}`;$('h-day').textContent=day==='all'?'รวม 2 วัน':dLabel(day);
   $('h-act').textContent=f0(ta);$('h-tgt').textContent=f0(tt);
   $('k-title').innerHTML=`ภาพรวม · ${day==='all'?'รวม 2 วัน':esc(dLabel(day))} ${status(day)}`;
   const k=(l,v,s='')=>`<div class="k"><p class="lab">${l}</p><div class="mid">${v}</div>${s?`<p class="sm">${s}</p>`:''}</div>`;
-  $('k-all').innerHTML=k('Target',f0(tt),day==='all'?`${f0(D.total)} × ${DAYS.length} วัน`:'เป้ารวมทุก Area')+k('Actual',f0(ta))+k('%Achieve',pill(p))+k('Gap',sg(ta-tt))+(GATE&&day!=='all'?k('🎁 เงื่อนไขรางวัล ≥ '+f0(GATE),gateOk(day)?'<span class="pos">✅ ผ่าน</span>':`<span class="neg">ขาด ${f0(GATE-ta)}</span>`,gateOk(day)?`ยอดรวม ${f0(ta)}`:(final(day)?'ไม่ถึง · ไม่มีผู้ได้ Voucher':`ยอดรวม ${f0(ta)} / ${f0(GATE)}`)):k('ร้านที่ยังไม่มียอด',nos==null?'—':f0(nos),day==='all'?'เลือกรายวันเพื่อดู':`จาก ${f0(A.reduce((s,a)=>s+a.shops,0))} ร้าน`));
+  $('k-all').innerHTML=k('Target',f0(tt),day==='all'?`${f0(D.total)} × ${DAYS.length} วัน`:'เป้ารวมทุก Area')+k('Actual',f0(ta))+k('%Achieve',pill(p))+k('Gap',sg(ta-tt))+k('ร้านที่ยังไม่มียอด',nos==null?'—':f0(nos),day==='all'?'เลือกรายวันเพื่อดู':`จาก ${f0(A.reduce((s,a)=>s+a.shops,0))} ร้าน`);
   $('groups').innerHTML=D.groups.map(g=>{
     const r=rank(byG(g.key),day),lead=r[0],fin=day!=='all'&&final(day);
-    const head=day==='all'?'':(lead&&lead.ac>0?`<div class="lead"><span class="medal">🥇</span><span class="who">${esc(lead.a)}</span><span>${pill(lead.p)} · ${f0(lead.ac)} / ${f0(lead.tg)}</span><span class="st">${fin?(gateOk(day)?'ผู้ชนะ · รับ Voucher '+f0(g.prize):'อันดับ 1 · ไม่ได้ Voucher (ยอดรวมไม่ถึง '+f0(GATE)+')'):'นำอยู่ ณ '+esc(D.asof.slice(11))+' น.'+(gateOk(day)?'':' · ยอดรวมยังไม่ถึง '+f0(GATE))}</span></div>`:`<div class="lead"><span class="st">ยังไม่มียอดในกลุ่มนี้</span></div>`);
-    return `<section class="card grp ${g.key}" id="grp-${g.key}"><div class="bar"><div class="gtitle" style="flex:1"><h2 class="h2">🏆 ${esc(g.label)} · ${g.areas.length} Area</h2><span class="prize">🥇 ${g.who==='Area'?'Area':'AM'} ที่ Achieve สูงสุด · Voucher ${f0(g.prize)}/วัน</span></div><button class="btn" type="button" data-cap="grp-${g.key}" data-title="${esc(g.label)}">📷 Capture</button></div>${head}
+    const head=day==='all'?'':(lead&&lead.ac>0?`<div class="lead"><span class="medal">🥇</span><span class="who">${esc(lead.a)}</span><span>${pill(lead.p)} · ${f0(lead.ac)} / ${f0(lead.tg)}</span><span class="st">${fin?'ผู้ชนะ · รับ Voucher '+f0(g.prize):'นำอยู่ ณ '+esc(D.asof.slice(11))+' น.'}</span></div>`:`<div class="lead"><span class="st">ยังไม่มียอดในกลุ่มนี้</span></div>`);
+    return `<section class="card grp ${g.key}" id="grp-${g.key}"><div class="bar"><div class="gtitle" style="flex:1"><h2 class="h2">🏆 กลุ่ม ${esc(g.label)}</h2><span class="prize">🥇 ${g.who==='Area'?'Area':'AM'} ที่ Achieve สูงสุด · Voucher ${f0(g.prize)}/วัน</span></div><button class="btn" type="button" data-cap="grp-${g.key}" data-title="กลุ่ม ${esc(g.label)}">📷 Capture</button></div>${head}
       <div class="wrap"><table><thead><tr><th class="l">Rank</th><th class="l">Area</th><th>Target${day==='all'?' 2 วัน':' วัน'}</th><th>Actual</th><th>%Achieve</th><th>Gap</th>${day==='all'?'':'<th>ร้านที่ขายแล้ว</th>'}</tr></thead><tbody>${r.map((o,i)=>`<tr class="${i===0&&o.ac>0?'win':''}"><td class="l"><span class="rk ${i===0&&o.ac>0?'t':''}">${i+1}</span>${i===0&&o.ac>0?' 🥇':''}</td><td class="l">${esc(o.a)}</td><td>${f0(o.tg)}</td><td>${f0(o.ac)}</td><td>${pill(o.p)}</td><td>${sg(o.ac-o.tg)}</td>${day==='all'?'':`<td>${f0(sold(o,day))} / ${f0(o.shops)}</td>`}</tr>`).join('')}
       <tr class="tot"><td class="l" colspan="2">รวมกลุ่ม</td><td>${f0(r.reduce((s,o)=>s+o.tg,0))}</td><td>${f0(r.reduce((s,o)=>s+o.ac,0))}</td><td>${pill(pct(r.reduce((s,o)=>s+o.ac,0),r.reduce((s,o)=>s+o.tg,0)))}</td><td>${sg(r.reduce((s,o)=>s+o.ac-o.tg,0))}</td>${day==='all'?'':`<td>${f0(r.reduce((s,o)=>s+sold(o,day),0))} / ${f0(r.reduce((s,o)=>s+o.shops,0))}</td>`}</tr></tbody></table></div></section>`}).join('');
   // summary
   let vt=0;
-  const rows=D.groups.map(g=>`<tr><td class="l"><b>${esc(g.label)}</b><br><span class="sm">Voucher ${f0(g.prize)}/วัน</span></td>${DAYS.map(d=>{const l=rank(byG(g.key),d)[0];if(!started(d)||!l||l.ac===0)return '<td class="l sm">—</td>';const f=final(d),ok=gateOk(d);if(f&&ok)vt+=g.prize;return `<td class="l w">${f?(ok?'🥇':'✖️'):'⏳'} ${esc(l.a)}<br><span class="sm">${fp(l.p)} · ${f0(l.ac)}/${f0(l.tg)} · ${f?(ok?'ได้ '+f0(g.prize):'ไม่ได้ (ยอดรวมไม่ถึง '+f0(GATE)+')'):'นำอยู่'}</span></td>`}).join('')}</tr>`).join('');
-  $('t-sum').innerHTML=`<table class="sumtbl"><thead><tr><th class="l">กลุ่ม</th>${DAYS.map(d=>`<th class="l">${esc(dLabel(d))}</th>`).join('')}</tr></thead><tbody>${rows}${GATE?`<tr><td class="l"><b>🎁 ยอดรวมทุก Area</b><br><span class="sm">ต้อง ≥ ${f0(GATE)}</span></td>${DAYS.map(d=>`<td class="l">${started(d)?esc(gateTxt(d)):'—'}</td>`).join('')}</tr>`:''}<tr class="tot"><td class="l">Voucher ที่ประกาศแล้ว</td><td class="l" colspan="${DAYS.length}">${f0(vt)} บาท (สูงสุด ${f0(D.groups.reduce((s,g)=>s+g.prize,0)*DAYS.length)} บาท)</td></tr></tbody></table>`;
+  const rows=D.groups.map(g=>`<tr><td class="l"><b>${esc(g.label)}</b><br><span class="sm">Voucher ${f0(g.prize)}/วัน</span></td>${DAYS.map(d=>{const l=rank(byG(g.key),d)[0];if(!started(d)||!l||l.ac===0)return '<td class="l sm">—</td>';const f=final(d);if(f)vt+=g.prize;return `<td class="l w">${f?'🥇':'⏳'} ${esc(l.a)}<br><span class="sm">${fp(l.p)} · ${f0(l.ac)}/${f0(l.tg)} · ${f?'ได้ '+f0(g.prize):'นำอยู่'}</span></td>`}).join('')}</tr>`).join('');
+  $('t-sum').innerHTML=`<table class="sumtbl"><thead><tr><th class="l">กลุ่ม</th>${DAYS.map(d=>`<th class="l">${esc(dLabel(d))}</th>`).join('')}</tr></thead><tbody>${rows}<tr class="tot"><td class="l">Voucher ที่ประกาศแล้ว</td><td class="l" colspan="${DAYS.length}">${f0(vt)} บาท (สูงสุด ${f0(D.groups.reduce((s,g)=>s+g.prize,0)*DAYS.length)} บาท)</td></tr></tbody></table>`;
   const two=A.map(a=>({...a,days:DAYS.map(d=>act(a,d)),ac:act(a,'all'),tg:tgt(a,'all')})).map(o=>({...o,p:pct(o.ac,o.tg)})).sort((x,y)=>(y.p??-1)-(x.p??-1));
   $('t-two').innerHTML=`<table><thead><tr><th class="l">Area</th><th class="l">กลุ่ม</th><th>Target/วัน</th>${DAYS.map(d=>`<th>${esc(dLabel(d))}</th>`).join('')}<th>รวม</th><th>%Achieve 2 วัน</th></tr></thead><tbody>${two.map(o=>`<tr><td class="l">${esc(o.a)}</td><td class="l">${esc(D.groups.find(g=>g.key===o.g).label)}</td><td>${f0(o.t)}</td>${o.days.map((v,i)=>`<td>${f0(v)} ${started(DAYS[i])?`<span class="sm">(${fp(pct(v,o.t))})</span>`:''}</td>`).join('')}<td><b>${f0(o.ac)}</b></td><td>${pill(o.p)}</td></tr>`).join('')}</tbody></table>`;
   renderShops();
@@ -218,18 +215,15 @@ function lineText(){
   if(day==='all'){
     let t=`⚔️ Battle iPhone ${DAYS[0]}–${DAYS[DAYS.length-1]} Dec · สรุปผู้ชนะ\nData as of ${String(AS.getDate()).padStart(2,'0')}/12 ${D.asof.slice(11)} น.\n`;
     for(const d of DAYS){t+=`\n📅 ${dLabel(d)}${final(d)?'':started(d)?' (ยังไม่จบ)':' (ยังไม่เริ่ม)'}\n`;
-      if(GATE&&started(d))t+=`🎁 ${gateTxt(d)}\n`;
-      for(const g of D.groups){const l=rank(byG(g.key),d)[0],ok=gateOk(d);t+=`🏆 ${g.label}: `+(started(d)&&l&&l.ac>0?`${final(d)?(ok?'🥇':'✖️'):'⏳'} ${l.a} ${l.ac}/${l.tg} = ${fp(l.p)}${final(d)&&ok?` · Voucher ${f0(g.prize)}`:''}`:'—')+'\n'}}
+      for(const g of D.groups){const l=rank(byG(g.key),d)[0];t+=`🏆 ${g.label}: `+(started(d)&&l&&l.ac>0?`${final(d)?'🥇':'⏳'} ${l.a} ${l.ac}/${l.tg} = ${fp(l.p)}${final(d)?` · Voucher ${f0(g.prize)}`:''}`:'—')+'\n'}}
     return t.trim();
   }
   const ta=A.reduce((s,a)=>s+act(a,day),0),tt=A.reduce((s,a)=>s+tgt(a,day),0),fin=final(day);
   const tm=(D.dayLast&&D.dayLast[day])||D.asof.slice(11);
   let t=`⚔️ Battle iPhone — ${dLabel(day)}\nData as of ${String(day).padStart(2,'0')}/12 ${tm} น.${fin?' · จบวัน':''}\n\n🎯 รวม: Target ${f0(tt)} · Actual ${f0(ta)}\n%Ach ${fp(pct(ta,tt))} · Gap ${sgt(ta-tt)}\n`;
-  const ok=ta>=GATE;
-  if(GATE)t+=`🎁 รางวัลเมื่อยอดรวม ≥ ${f0(GATE)} เครื่อง: `+(ok?'✅ ผ่านแล้ว':fin?`❌ ไม่ถึง (ขาด ${f0(GATE-ta)})`:`ยังขาด ${f0(GATE-ta)}`)+'\n';
   for(const g of D.groups){
     const r=rank(byG(g.key),day);
-    t+=`\n🏆 ${g.label} (Voucher ${f0(g.prize)})\n`+r.map((o,i)=>`${i+1}. ${o.a} ${o.ac}/${o.tg} = ${fp(o.p)}${i===0&&o.ac>0?(fin&&ok?' 🥇':!fin?' 🥇 นำอยู่':' 🥇 (ไม่ได้รางวัล)'):''}`).join('\n')+'\n';
+    t+=`\n🏆 ${g.label} (Voucher ${f0(g.prize)})\n`+r.map((o,i)=>`${i+1}. ${o.a} ${o.ac}/${o.tg} = ${fp(o.p)}${i===0&&o.ac>0?(fin?' 🥇':' 🥇 นำอยู่'):''}`).join('\n')+'\n';
   }
   return t.trim();
 }

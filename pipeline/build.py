@@ -178,7 +178,6 @@ def build_battle(S, allsales, times, asof_all):
     areas = [{'a': a, 't': cfg['target_per_day'][a], 'g': gof[a], 'shops': nshop[a]}
              for a in sorted(gof, key=lambda a: -cfg['target_per_day'][a])]
     return {'days': cfg['days'], 'total': cfg['total_per_day'], 'psrc': cfg['portion_source'],
-            'gate': cfg.get('prize_min_total', 0),
             'groups': cfg['groups'], 'areas': areas,
             'act': {a: dict(c) for a, c in act.items()},
             'sold': {a: {d: len(v) for d, v in c.items()} for a, c in sold.items()},
@@ -199,25 +198,20 @@ def battle_line(B):
     d = st[-1]; dd = d.day
     fin = asof.date() > d or asof.hour >= 21
     act = lambda a: B['act'].get(a['a'], {}).get(dd, 0)
-    pf = lambda a, b: '%.1f%%' % (int(a / b * 1000 + 0.5) / 10) if b else '—'  # half up, like JS toFixed
+    pf = lambda a, b: '%.1f%%' % (a / b * 100) if b else '—'
     ta = sum(act(a) for a in B['areas']); tt = sum(a['t'] for a in B['areas'])
     gap = ta - tt
     t = ['⚔️ Battle iPhone — %s %d Dec' % (DN[d.weekday()], dd),
          'Data as of %02d/12 %s น.%s' % (dd, B['dayLast'].get(dd, B['asof'][11:]), ' · จบวัน' if fin else ''), '',
          '🎯 รวม: Target {:,} · Actual {:,}'.format(tt, ta),
          '%%Ach %s · Gap %s' % (pf(ta, tt), ('+' if gap > 0 else '') + '{:,}'.format(gap))]
-    gate = B.get('gate') or 0
-    ok = ta >= gate
-    if gate:
-        t.append('🎁 รางวัลเมื่อยอดรวม ≥ {:,} เครื่อง: '.format(gate) + (
-            '✅ ผ่านแล้ว' if ok else ('❌ ไม่ถึง (ขาด {:,})' if fin else 'ยังขาด {:,}').format(gate - ta)))
     for g in B['groups']:
         r = sorted([a for a in B['areas'] if a['g'] == g['key']],
                    key=lambda a: (-round(act(a) / a['t'] * 1000), -act(a), a['a']))
         t += ['', '🏆 %s (Voucher {:,})'.format(g['prize']) % g['label']]
         for i, a in enumerate(r):
             t.append('%d. %s %d/%d = %s%s' % (i + 1, a['a'], act(a), a['t'], pf(act(a), a['t']),
-                                            ((' 🥇' if fin and ok else ' 🥇 นำอยู่' if not fin else ' 🥇 (ไม่ได้รางวัล)') if i == 0 and act(a) > 0 else '')))
+                                            ((' 🥇' if fin else ' 🥇 นำอยู่') if i == 0 and act(a) > 0 else '')))
     return '\n'.join(t)
 
 
@@ -225,7 +219,7 @@ def render_battle(B, weeks):
     rng = '%d–%d Dec' % (datetime.date.fromisoformat(B['days'][0]).day, datetime.date.fromisoformat(B['days'][-1]).day)
     head = open(os.path.join(HERE, 'head.part'), encoding='utf-8').read().replace('iPhone __WK__', 'Battle iPhone ' + rng)
     body = open(os.path.join(HERE, 'battle.part'), encoding='utf-8').read()
-    for k, v in {'__TOTAL__': '{:,}'.format(B['total']), '__RANGE__': rng, '__PSRC__': B['psrc'], '__GATE__': '{:,}'.format(B.get('gate') or 0),
+    for k, v in {'__TOTAL__': '{:,}'.format(B['total']), '__RANGE__': rng, '__PSRC__': B['psrc'],
                  '__PAGES__': pages_html(weeks, 'battle', B)}.items():
         body = body.replace(k, v)
     return head + body.replace('__DATA__', json.dumps(B, ensure_ascii=False, separators=(',', ':')))
