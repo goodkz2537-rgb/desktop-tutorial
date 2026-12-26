@@ -175,7 +175,8 @@ def build_battle(S, allsales, times, asof_all):
             sold[a][t.day].add(x[0])
             sact[x[0]][t.day] += 1
             day_last[t.day] = max(day_last.get(t.day, t), t)
-    areas = [{'a': a, 't': cfg['target_per_day'][a], 'g': gof[a], 'shops': nshop[a]}
+    reg = {x[3]: x[2] for x in S}
+    areas = [{'a': a, 't': cfg['target_per_day'][a], 'g': gof[a], 'shops': nshop[a], 'r': reg[a]}
              for a in sorted(gof, key=lambda a: -cfg['target_per_day'][a])]
     return {'days': cfg['days'], 'total': cfg['total_per_day'], 'psrc': cfg['portion_source'],
             'groups': cfg['groups'], 'areas': areas,
