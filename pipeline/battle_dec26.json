@@ -5,7 +5,7 @@
   "2026-12-26",
   "2026-12-27"
  ],
- "total_per_day": 1002,
+ "total_per_day": 1000,
  "portion_source": "%Portion ที่กำหนดใหม่ (26 Dec)",
  "portion": {
   "BMA I - North West": 0.1252,
@@ -30,12 +30,12 @@
   "BMA III - North East": 114,
   "BMA V - Central": 112,
   "BMA II - South West": 104,
-  "UPC - East": 102,
+  "UPC - East": 101,
   "UPC - Upper South": 54,
   "UPC - Upper North": 51,
   "UPC - West": 51,
   "UPC - Lower Northeast": 50,
-  "UPC - Upper Northeast": 51,
+  "UPC - Upper Northeast": 50,
   "UPC - Central": 24,
   "UPC - Central Northeast": 19,
   "UPC - Lower South": 19,
@@ -69,8 +69,8 @@
     "UPC - Upper South",
     "UPC - Upper North",
     "UPC - West",
-    "UPC - Upper Northeast",
-    "UPC - Lower Northeast"
+    "UPC - Lower Northeast",
+    "UPC - Upper Northeast"
    ]
   },
   {

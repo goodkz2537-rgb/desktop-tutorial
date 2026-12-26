@@ -117,7 +117,7 @@ tr.win td{background:rgba(201,162,39,.16)}tr.win td:first-child{box-shadow:inset
 <details class="foot">
   <summary>นิยามและหมายเหตุ</summary>
   <ul>
-    <li>Target วันของแต่ละ Area ≈ 1,000 × %Portion ตามตารางที่กำหนดใหม่ 26 Dec (ปัดเป็นจำนวนเต็มตามตาราง รวม __TOTAL__ เครื่อง) ใช้เป้าเดียวกันทั้งวันที่ 26 และ 27 Dec</li>
+    <li>Target วันของแต่ละ Area ≈ 1,000 × %Portion ตามตารางที่กำหนดใหม่ 26 Dec (ปัดเป็นจำนวนเต็มให้รวมได้ __TOTAL__ เครื่องพอดี) ใช้เป้าเดียวกันทั้งวันที่ 26 และ 27 Dec</li>
     <li>แบ่งกลุ่มตาม Target วัน: 100 เครื่องขึ้นไป · 50–99 เครื่อง · ต่ำกว่า 50 เครื่อง</li>
     <li>Actual = ยอด iPhone (APPLE IPHONE · FOR SALES ตาม MAT_DATA) จาก Daily Sale Report ตามเวลาออกบิล ไม่นับ Credit Note · นับเฉพาะ 237 ร้านในรายชื่อ</li>
     <li>ร้านที่ขายแล้ว = จำนวนร้านใน Area ที่มียอด iPhone อย่างน้อย 1 เครื่องในวันนั้น</li>
