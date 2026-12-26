@@ -198,7 +198,7 @@ def battle_line(B):
     d = st[-1]; dd = d.day
     fin = asof.date() > d or asof.hour >= 21
     act = lambda a: B['act'].get(a['a'], {}).get(dd, 0)
-    pf = lambda a, b: '%.1f%%' % (a / b * 100) if b else '—'
+    pf = lambda a, b: '%.1f%%' % (int(a / b * 1000 + 0.5) / 10) if b else '—'  # half up, like JS toFixed
     ta = sum(act(a) for a in B['areas']); tt = sum(a['t'] for a in B['areas'])
     gap = ta - tt
     t = ['⚔️ Battle iPhone — %s %d Dec' % (DN[d.weekday()], dd),
