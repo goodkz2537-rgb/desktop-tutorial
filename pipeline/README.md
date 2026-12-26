@@ -24,3 +24,5 @@ Static inputs (replace these when the week or master data changes):
 
 Only APPLE IPHONE · FOR SALES items count (no DEMO, SEED or 2nd hand). Credit notes are ignored.
 A code missing from the master is classified from its description and listed in the build output.
+
+`models.html` (📱 สรุปรายรุ่น 26–27 Dec, from `battle_dec26.json` days): Target / Actual / %ACH / Last Week / %WoW per model column. Model target = Battle total per day × last week's same-weekday WW model mix (largest remainder); per Area = Area battle target × the same mix. Template: `models.part`.

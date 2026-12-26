@@ -147,7 +147,59 @@ def build(sales_path, stock_path):
                     'note': tgt.get('note', ''), 'noMtd': no_mtd,
                     'asof': max(wk_times).strftime('%Y-%m-%d %H:%M'), 'unmapped': unmapped,
                     'dayLast': {d: v.strftime('%H:%M') for d, v in day_last.items()}})
-    return out, new_codes, started, build_battle(S, allsales, times, asof_all)
+    return out, new_codes, started, build_battle(S, allsales, times, asof_all), build_models(S, allsales, times, asof_all)
+
+
+# Model summary page (models.html): columns like the WW by-model table
+MCOLS = [('Pro', '18'), ('ProMax', '18'), ('Duo', '18'), ('Normal', '17'), ('Air', '17'), ('Pro', '17'),
+         ('ProMax', '17'), ('15 / N-', '15')]
+FAM2COL = {1: 0, 0: 1, 2: 2, 5: 3, 6: 4, 4: 5, 3: 6, 7: 7, 8: 7, 9: 7, 10: 7}
+
+
+def build_models(S, allsales, times, asof_all):
+    """Per battle day: units per Area per model column, same weekday last week, and model targets
+    (Battle total x last week's WW model mix, largest remainder so they add up to the total)."""
+    if not os.path.exists(os.path.join(HERE, 'battle_dec26.json')):
+        return None
+    cfg = load('battle_dec26.json')
+    days = [datetime.date.fromisoformat(d) for d in cfg['days']]
+    lwd = {d - datetime.timedelta(7): d for d in days}
+    n = len(MCOLS)
+    act = collections.defaultdict(lambda: collections.defaultdict(lambda: [0] * n))
+    lw = collections.defaultdict(lambda: collections.defaultdict(lambda: [0] * n))
+    day_last = {}
+    for x, t in zip(allsales, times):
+        c = FAM2COL[x[3]]; a = S[x[0]][3]
+        if t.date() in days:
+            act[t.day][a][c] += 1
+            day_last[t.day] = max(day_last.get(t.day, t), t)
+        elif t.date() in lwd:
+            lw[lwd[t.date()].day][a][c] += 1
+    tgt = {}
+    for d in days:
+        mix = [sum(v[c] for v in lw[d.day].values()) for c in range(n)]
+        tot = sum(mix) or 1
+        exact = [cfg['total_per_day'] * m / tot for m in mix]
+        ints = [int(e) for e in exact]
+        for c in sorted(range(n), key=lambda c: -(exact[c] - ints[c]))[:cfg['total_per_day'] - sum(ints)]:
+            ints[c] += 1
+        tgt[d.day] = ints
+    reg = {x[3]: x[2] for x in S}
+    return {'days': [{'date': d.isoformat(), 'day': d.day, 'lw': (d - datetime.timedelta(7)).day} for d in days],
+            'total': cfg['total_per_day'], 'cols': [{'label': l, 'grp': g} for l, g in MCOLS],
+            'areas': [{'a': a, 'r': reg[a], 't': t} for a, t in cfg['target_per_day'].items()],
+            'act': {d: dict(v) for d, v in act.items()}, 'lw': {d: dict(v) for d, v in lw.items()}, 'tgt': tgt,
+            'asof': asof_all.strftime('%Y-%m-%d %H:%M'),
+            'dayLast': {d: v.strftime('%H:%M') for d, v in day_last.items()}}
+
+
+def render_models(M, weeks):
+    rng = '%d–%d Dec' % (M['days'][0]['day'], M['days'][-1]['day'])
+    head = open(os.path.join(HERE, 'head.part'), encoding='utf-8').read().replace('iPhone __WK__', 'สรุปรายรุ่น iPhone ' + rng)
+    body = open(os.path.join(HERE, 'models.part'), encoding='utf-8').read()
+    for k, v in {'__TOTAL__': '{:,}'.format(M['total']), '__RANGE__': rng, '__PAGES__': pages_html(weeks, 'models')}.items():
+        body = body.replace(k, v)
+    return head + body.replace('__DATA__', json.dumps(M, ensure_ascii=False, separators=(',', ':')))
 
 
 def build_battle(S, allsales, times, asof_all):
@@ -264,6 +316,7 @@ def line_text(D):
 
 
 BATTLE = None
+MODELS = None
 
 
 def pages_html(weeks, cur, B=None):
@@ -275,6 +328,10 @@ def pages_html(weeks, cur, B=None):
         ds = [datetime.date.fromisoformat(d).day for d in B['days']]
         h += '<a class="page%s" href="battle.html"%s>⚔️ Battle iPhone<small>%d–%d Dec</small></a>' % (
             ' cur' if cur == 'battle' else '', ' aria-current="page"' if cur == 'battle' else '', ds[0], ds[-1])
+    if MODELS:
+        ds = [d['day'] for d in MODELS['days']]
+        h += '<a class="page%s" href="models.html"%s>📱 สรุปรายรุ่น<small>%d–%d Dec</small></a>' % (
+            ' cur' if cur == 'models' else '', ' aria-current="page"' if cur == 'models' else '', ds[0], ds[-1])
     return h
 
 
@@ -308,8 +365,8 @@ def main():
     ap.add_argument('--line', default=None)
     ap.add_argument('--battle-line', default=None)
     a = ap.parse_args()
-    global BATTLE
-    weeks, new_codes, started, BATTLE = build(a.sales, a.stock)
+    global BATTLE, MODELS
+    weeks, new_codes, started, BATTLE, MODELS = build(a.sales, a.stock)
     if not weeks:
         sys.exit('No week has started yet for the sales in the file')
     outdir = os.path.dirname(os.path.abspath(a.out))
@@ -321,6 +378,9 @@ def main():
         if a.battle_line:
             open(a.battle_line, 'w', encoding='utf-8').write(bt)
         print('battle.html written | battle text:\n' + (bt or '(battle not started yet)') + '\n-----')
+    if MODELS:
+        open(os.path.join(outdir, 'models.html'), 'w', encoding='utf-8').write(render_models(MODELS, started))
+        print('models.html written | targets', MODELS['tgt'])
     cur = weeks[-1]
     open(a.out, 'w', encoding='utf-8').write(render(cur, started))
     txt = line_text(cur)

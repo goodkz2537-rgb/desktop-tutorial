@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สรุปรายรุ่น iPhone 26–27 Dec</title>
+<meta name="claude:search" content="Dashboard ยอดขาย iPhone รายสัปดาห์ (WK51, WK52) ของ Retail WW: เทียบ Target กับ Actual รายวัน WTD และ MTD พร้อมยอดรายชั่วโมง รายรุ่น และ Stock แยกตาม Region, Area, Type Shop และร้าน มีตัวกรอง จัดอันดับ TOP/BOTTOM และสร้างข้อความสรุปสำหรับ LINE หน้าตาแบบ hero สีดำ การ์ด KPI ขอบน้ำเงิน และตารางแบบ scorecard">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--fg:#1f1f1f;--mut:#6b6b6b;--line:#e7e7e7;--blue:#0071e3;--ok:#1f8a55;--warn:#c98a00;--bad:#d70015;--cap:15px;--body:17px;--head:20px;--title:29px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f5f5f7;color:var(--fg);font:var(--body)/1.5 'Sarabun',sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#root{max-width:1400px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:20px}
+.card{background:#fff;border:1px solid #c8dcf2;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.06);padding:12px 20px}
+.h2{font-size:var(--head);font-weight:600;margin:0 0 6px -20px;display:inline-flex;align-items:center;gap:8px;color:#fff;background:linear-gradient(90deg,#1d1d1f,#3a3a3c);padding:6px 18px 6px 12px;border-radius:0 999px 999px 0}
+.h2::before{content:'';width:6px;height:1.1em;border-radius:3px;background:#fff}
+.note{font-size:var(--cap);color:var(--mut);margin:0 0 8px}
+.lab{font-size:var(--cap);color:var(--mut);margin:0 0 4px}
+.mid{font-size:var(--head);font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+.sm{font-size:var(--cap);color:var(--mut);margin:4px 0 0;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 6px;border-radius:4px;font-variant-numeric:tabular-nums;font-weight:600}
+.pill.g{background:rgba(31,138,85,.18);color:#17663f}.pill.a{background:rgba(201,138,0,.22);color:#7a5400}.pill.r{background:rgba(215,0,21,.14);color:#a30010}
+.pos{color:#1f9d4c;font-weight:600}.neg{color:var(--bad);font-weight:600}
+.btn{font:600 var(--body) 'Sarabun',sans-serif;padding:6px 14px;border-radius:999px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;min-height:40px}
+.btn:hover{background:var(--blue);color:#fff}
+.seg{display:inline-flex;border:2px solid var(--blue);border-radius:999px;overflow:hidden}
+.seg button{font:700 var(--cap) 'Sarabun',sans-serif;border:0;background:#fff;color:var(--blue);padding:8px 14px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--blue)}
+.seg button.on{background:var(--blue);color:#fff}
+select,input[type=search]{font:16px 'Sarabun',sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--fg);min-height:40px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(0,113,227,.5);outline-offset:2px}
+.wrap{overflow:auto;max-width:100%}
+table{border-collapse:collapse;font-size:var(--cap);font-variant-numeric:tabular-nums;width:100%}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{white-space:normal;line-height:1.15;vertical-align:bottom;min-width:3.2em}
+td .pill{padding:1px 4px}
+@media(max-width:1200px){table{font-size:13.5px}th,td{padding:4px 4px}}
+th{position:sticky;top:0;background:#e9e9ea;font-weight:600;z-index:1;border-bottom:2px solid #8a8a8a}
+th.gd{background:#d1e5fa;border-bottom-color:var(--blue)}
+th.gm{background:#b3d4f7;border-bottom-color:#5ac8fa}
+.l{text-align:left}tr.tot td{font-weight:700;border-top:1px solid var(--mut);background:#fafafa}
+th.s{cursor:pointer}th.s:hover{text-decoration:underline}
+tr.top td{background:rgba(52,199,89,.12)}tr.top td:first-child{box-shadow:inset 4px 0 0 #34c759}
+tr.bot td{background:rgba(255,59,48,.09)}tr.bot td:first-child{box-shadow:inset 4px 0 0 #ff3b30}
+.rk{display:inline-flex;min-width:26px;height:24px;padding:0 4px;border-radius:12px;align-items:center;justify-content:center;font-weight:700;background:#eee}
+.rk.t{background:#34c759;color:#fff}.rk.b{background:#ff3b30;color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flab{display:inline-flex;align-items:center;gap:6px;font-size:var(--cap);color:#555}
+</style>
+</head>
+<body>
+<div id="root">
+
+<style>
+.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 20px;padding:24px 28px;border-radius:18px;color:#fff;background:radial-gradient(ellipse 45% 80% at 108% 125%,rgba(255,255,255,.10) 0 55%,rgba(255,255,255,0) 56%),radial-gradient(ellipse 70% 60% at -10% -30%,rgba(255,255,255,.14) 0 60%,transparent 61%),linear-gradient(115deg,#000 0%,#1d1d1f 45%,#2c2c2e 75%,#48484a 100%);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.kick{margin:0 0 6px;font-size:var(--cap);color:#f5f5f7;font-weight:700;display:inline-block;background:rgba(255,255,255,.12);padding:3px 12px;border-radius:999px}
+.hero h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:700}
+.hero .sub{margin:8px 0 0;font-size:var(--cap);color:rgba(255,255,255,.85)}
+.side{display:flex;align-items:center;gap:12px}
+.ring{width:130px;height:130px}.ring text{fill:#fff;font-family:'Sarabun',sans-serif}
+.phones{width:300px;height:auto;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.pages{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.page{font:700 var(--body) 'Sarabun',sans-serif;display:flex;flex-direction:column;align-items:flex-start;padding:8px 18px;border-radius:14px;border:2px solid #fff;background:#fff;color:var(--blue);line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.page small{font-size:var(--cap);font-weight:400;opacity:.85}
+a.page{text-decoration:none;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.55);box-shadow:none}a.page:hover{background:rgba(255,255,255,.25)}
+.page.cur{background:#fff;color:var(--blue);border-color:#fff}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.phones{width:220px}.ring{width:110px;height:110px}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 20px;padding:24px 28px;border-radius:18px;color:#fff;background:radial-gradient(ellipse 45% 80% at 108% 125%,rgba(255,255,255,.10) 0 55%,rgba(255,255,255,0) 56%),radial-gradient(ellipse 70% 60% at -10% -30%,rgba(255,255,255,.14) 0 60%,transparent 61%),linear-gradient(115deg,#000 0%,#1d1d1f 45%,#2c2c2e 75%,#48484a 100%);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.kick{margin:0 0 6px;font-size:var(--cap);color:#f5f5f7;font-weight:700;display:inline-block;background:rgba(255,255,255,.12);padding:3px 12px;border-radius:999px}
+.hero h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:700}
+.hero .sub{margin:8px 0 0;font-size:var(--cap);color:rgba(255,255,255,.85)}
+.pages{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.page{font:700 var(--body) 'Sarabun',sans-serif;display:flex;flex-direction:column;align-items:flex-start;padding:8px 18px;border-radius:14px;border:2px solid #fff;background:#fff;color:var(--blue);line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.page small{font-size:var(--cap);font-weight:400;opacity:.85}
+a.page{text-decoration:none;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.55);box-shadow:none}a.page:hover{background:rgba(255,255,255,.25)}
+.page.cur{background:#fff;color:var(--blue);border-color:#fff}
+.big{font-size:72px;line-height:1;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.mt{font-size:var(--body)}
+.mt th,.mt td{padding:8px 12px;border-bottom:1px solid var(--line)}
+.mt thead tr:first-child th{position:static;border-bottom:2px solid #8a8a8a;font-weight:700;background:#efefef}
+.mt thead tr:nth-child(2) th{position:static;border-bottom:2px solid #8a8a8a;background:#efefef}
+.mt th.l,.mt td.l{text-align:left}
+.mt .c18{background:#eaf3fc}.mt th.c18{background:#e3eefb}
+.mt .c17{background:#f2f2f2}.mt th.c17{background:#e9e9ea}
+.mt .csum{background:#eaf3fc}.mt th.csum{background:#e3eefb}
+.mt th.sumh{color:var(--blue)}
+.mt th.dl{color:var(--blue);font-weight:600}
+.mt tr.act td{font-weight:700}
+.mt tr.ach td:not(.l),.mt tr.wow td:not(.l){color:var(--blue)}
+.mt td.l{font-weight:600}
+.mt .up{color:#1f8a55!important}.mt .dn{color:var(--blue)}
+.done,.live{display:inline-block;font-size:var(--cap);font-weight:700;padding:1px 10px;border-radius:999px;color:#fff;background:#1f8a55;margin-left:6px;vertical-align:middle}
+.live{background:#d70015}
+.shot{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.shot[hidden]{display:none}
+.shot-card{background:#fff;border-radius:16px;padding:16px;max-width:min(1200px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+.shot-msg{margin:0;font-weight:600;color:#444}.shot-msg.ok{color:var(--ok)}.shot-msg.bad{color:var(--bad)}
+.shot-img{cursor:copy;max-width:100%;max-height:70vh;object-fit:contain;border:1px solid #eee;border-radius:8px;align-self:center}
+.shot-btns{display:flex;gap:8px;justify-content:flex-end}
+.capbox{position:fixed;left:-10000px;top:0;background:#f5f5f7;padding:16px;font-family:'Sarabun',sans-serif}
+.capbox .card{box-shadow:none}.capbox .wrap{overflow:visible!important}.capbox .btn,.capbox [data-cap]{display:none!important}
+.caphead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;background:#1d1d1f;color:#fff;border-radius:12px;padding:10px 16px;margin-bottom:10px}
+.caphead b{font-size:20px}.caphead span{font-size:14px;opacity:.85}
+.foot{font-size:var(--cap);color:var(--mut)}
+</style>
+<header class="hero">
+  <div>
+    <p class="kick">สรุปรายรุ่น · Retail · Target = Battle 1,000 เครื่อง/วัน × Mix รุ่น</p>
+    <h1>📱 สรุปรายรุ่น iPhone 26–27 Dec</h1>
+    <p class="sub">ข้อมูล ณ <b id="h-asof">—</b> น. · เทียบ Last Week วันเดียวกันของสัปดาห์ก่อน (ทั้งวัน) · มุมมอง <b id="h-scope">WW</b></p>
+  </div>
+  <div class="big" aria-hidden="true">📱</div>
+  <nav class="pages" aria-label="เลือกหน้า"><a class="page" href="wk51.html">🎯 iPhone WK51<small>14–20 Dec</small></a><a class="page" href="wk52.html">🎯 iPhone WK52<small>21–27 Dec</small></a><a class="page" href="battle.html">⚔️ Battle iPhone<small>26–27 Dec</small></a><a class="page cur" href="models.html" aria-current="page">📱 สรุปรายรุ่น<small>26–27 Dec</small></a></nav>
+</header>
+
+<section class="card">
+  <div class="flt">
+    <label class="flab">มุมมอง <select id="scope" aria-label="เลือก WW, Region หรือ Area"></select></label>
+  </div>
+</section>
+
+<div id="tables" style="display:flex;flex-direction:column;gap:20px"></div>
+
+<details class="foot">
+  <summary>นิยามและหมายเหตุ</summary>
+  <ul>
+    <li>Target รายรุ่นของแต่ละวัน = Target Battle 1,000 เครื่อง/วัน × สัดส่วนยอดขายรายรุ่น (Mix) ของวันเดียวกันในสัปดาห์ก่อน (WW) ปัดให้รวมได้ 1,000 พอดี · เมื่อเลือก Region/Area ใช้ Target Battle ของ Area × Mix เดียวกัน</li>
+    <li>Last Week = ยอดทั้งวันของวันเดียวกันในสัปดาห์ก่อน (Sat 19 / Sun 20 Dec) · %WoW = Actual ÷ Last Week − 1 (ระหว่างวันจะติดลบเพราะเทียบกับทั้งวัน)</li>
+    <li>คอลัมน์ 15 / N- = iPhone 15, 16 Series, 17e และรุ่นอื่น ๆ · Total N- = ทุกรุ่นที่ไม่ใช่ 18 Series</li>
+    <li>Actual = ยอด iPhone (APPLE IPHONE · FOR SALES ตาม MAT_DATA) จาก Daily Sale Report ตามเวลาออกบิล ไม่นับ Credit Note · นับเฉพาะ 237 ร้านในรายชื่อ</li>
+  </ul>
+</details>
+<div class="shot" id="shot" hidden>
+  <div class="shot-card" role="dialog" aria-label="ภาพ Capture">
+    <p class="shot-msg" id="shot-msg">👆 คลิกที่รูปเพื่อคัดลอก แล้ววางใน LINE ได้ทันที (⌘V / Ctrl+V)</p>
+    <img class="shot-img" id="shot-img" alt="ภาพ Capture">
+    <div class="shot-btns"><button class="btn" type="button" id="shot-save">💾 บันทึกเป็นไฟล์</button><button class="btn" type="button" id="shot-close">ปิด</button></div>
+  </div>
+</div>
+</div>
+<script>
+{
+const D={"days":[{"date":"2026-12-26","day":26,"lw":19},{"date":"2026-12-27","day":27,"lw":20}],"total":1000,"cols":[{"label":"Pro","grp":"18"},{"label":"ProMax","grp":"18"},{"label":"Duo","grp":"18"},{"label":"Normal","grp":"17"},{"label":"Air","grp":"17"},{"label":"Pro","grp":"17"},{"label":"ProMax","grp":"17"},{"label":"15 / N-","grp":"15"}],"areas":[{"a":"BMA I - North West","r":"BMA","t":125},{"a":"BMA IV - South East","r":"BMA","t":115},{"a":"BMA III - North East","r":"BMA","t":114},{"a":"BMA V - Central","r":"BMA","t":112},{"a":"BMA II - South West","r":"BMA","t":104},{"a":"UPC - East","r":"UPC II","t":101},{"a":"UPC - Upper South","r":"UPC II","t":54},{"a":"UPC - Upper North","r":"UPC I","t":51},{"a":"UPC - West","r":"UPC II","t":51},{"a":"UPC - Lower Northeast","r":"UPC I","t":50},{"a":"UPC - Upper Northeast","r":"UPC I","t":50},{"a":"UPC - Central","r":"UPC II","t":24},{"a":"UPC - Central Northeast","r":"UPC I","t":19},{"a":"UPC - Lower South","r":"UPC II","t":19},{"a":"UPC - Lower North","r":"UPC I","t":11}],"act":{"26":{"UPC - Upper South":[6,11,0,6,0,6,2,1],"BMA I - North West":[12,39,1,8,2,7,8,2],"BMA V - Central":[15,29,1,3,1,4,3,2],"UPC - East":[9,24,1,8,0,15,7,4],"BMA IV - South East":[17,37,3,15,0,10,13,1],"BMA II - South West":[7,29,0,6,0,7,5,3],"UPC - Upper North":[4,7,2,6,1,2,7,2],"UPC - Lower Northeast":[5,4,0,7,0,4,9,4],"UPC - Upper Northeast":[3,12,0,5,0,4,6,1],"UPC - Central Northeast":[3,9,0,3,0,5,0,1],"UPC - Lower South":[5,2,0,3,0,4,2,2],"UPC - West":[6,10,0,7,1,1,3,1],"UPC - Lower North":[2,3,0,4,0,4,3,1],"BMA III - North East":[16,42,2,10,2,12,10,3],"UPC - Central":[3,8,0,3,0,4,6,0]}},"lw":{"26":{"UPC - Upper South":[1,16,0,4,0,4,1,0],"BMA I - North West":[10,41,2,5,0,11,13,1],"BMA V - Central":[8,20,2,4,0,5,6,3],"UPC - East":[9,18,3,2,0,3,5,0],"BMA IV - South East":[10,40,1,11,0,14,9,2],"BMA II - South West":[10,31,2,7,0,5,10,2],"UPC - Upper North":[4,12,0,6,0,1,3,0],"UPC - Lower Northeast":[1,8,0,4,0,1,4,0],"UPC - Upper Northeast":[1,5,0,2,0,1,2,0],"UPC - Central Northeast":[2,6,0,1,0,2,0,0],"UPC - Lower North":[5,2,0,2,0,2,3,1],"UPC - Central":[2,13,0,2,0,3,3,1],"UPC - Lower South":[1,6,1,1,0,2,1,2],"UPC - West":[4,9,2,2,0,2,3,3],"BMA III - North East":[8,39,3,7,0,10,7,1]},"27":{"UPC - Upper South":[4,15,0,1,0,4,4,0],"BMA I - North West":[9,41,2,10,0,7,13,0],"BMA V - Central":[9,27,3,3,0,8,6,3],"UPC - East":[6,28,1,6,0,10,2,1],"BMA IV - South East":[13,43,3,11,0,12,15,4],"BMA II - South West":[5,38,1,4,0,8,11,3],"UPC - Upper North":[9,6,1,4,0,4,4,2],"UPC - Lower Northeast":[0,16,0,1,0,3,0,1],"UPC - Upper Northeast":[3,15,0,1,0,4,7,1],"UPC - Central":[5,16,1,7,0,8,2,1],"UPC - Lower North":[2,5,0,1,0,1,2,0],"UPC - Central Northeast":[2,5,0,2,0,3,2,3],"UPC - Lower South":[3,10,0,2,0,3,1,0],"UPC - West":[3,25,0,7,0,5,2,0],"BMA III - North East":[17,34,1,16,0,9,6,1]}},"tgt":{"26":[133,467,28,105,0,116,123,28],"27":[131,470,19,110,0,129,112,29]},"asof":"2026-12-26 19:50","dayLast":{"26":"19:50"}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0=n=>n==null||!isFinite(n)?'—':Math.round(n).toLocaleString('en-US');
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const ASH=+D.asof.slice(11,13)+D.asof.slice(14,16)/60,ADATE=D.asof.slice(0,10);
+const COLS=D.cols; // [{k,label,grp}]
+let scope='';
+function areasIn(s){return D.areas.filter(a=>!s||a.a===s||'R:'+a.r===s)}
+function sum8(rows){const o=Array(COLS.length).fill(0);rows.forEach(r=>r&&r.forEach((v,i)=>o[i]+=v));return o}
+function dayData(d){ // d = index into D.days, or 'all'
+  const ds=d==='all'?D.days.map((_,i)=>i):[d],A=areasIn(scope);
+  const act=Array(COLS.length).fill(0),lw=Array(COLS.length).fill(0),tg=Array(COLS.length).fill(0);
+  for(const i of ds){const k=D.days[i].day;
+    sum8(A.map(a=>(D.act[k]||{})[a.a])).forEach((v,j)=>act[j]+=v);
+    sum8(A.map(a=>(D.lw[k]||{})[a.a])).forEach((v,j)=>lw[j]+=v);
+    const share=A.reduce((s,a)=>s+a.t,0)/D.total;
+    D.tgt[k].forEach((v,j)=>tg[j]+=v*share);}
+  return {act,lw,tg};
+}
+function status(i){const ds=D.days[i].date;if(ADATE<ds)return '<span class="done" style="background:#8e8e93">ยังไม่เริ่ม</span>';
+  if(ADATE>ds||ASH>=21)return '<span class="done">จบวัน</span>';return `<span class="live">ระหว่างวัน ${esc(D.dayLast[D.days[i].day]||D.asof.slice(11))}</span>`}
+function dayLabel(i){if(i==='all')return `รวม ${D.days.map(x=>x.day).join('–')} Dec · Weekend`;const x=D.days[i],dt=new Date(x.date+'T00:00:00');
+  return `${DN[dt.getDay()]} ${x.day}/12 · W4 · ${[0,6].includes(dt.getDay())?'Weekend':'Weekday'}`}
+function stateTxt(i){if(i==='all')return '';const ds=D.days[i].date;return ADATE<ds?' (ยังไม่เริ่ม)':(ADATE>ds||ASH>=21)?' (จบวัน)':' (ระหว่างวัน)'}
+function rowsFor(d){
+  const {act,lw,tg}=dayData(d),G18=COLS.map(c=>c.grp==='18'),tot=(v,f)=>v.reduce((s,x,i)=>s+(f(i)?x:0),0);
+  const ext=v=>[...v,tot(v,i=>G18[i]),tot(v,i=>!G18[i]),tot(v,()=>true)];
+  const T=ext(tg.map(Math.round)),Ac=ext(act),L=ext(lw);
+  // Totals of target from exact values so they add up to the Battle target
+  T[COLS.length]=Math.round(tot(tg,i=>G18[i]));T[COLS.length+1]=Math.round(tot(tg,i=>!G18[i]));T[COLS.length+2]=Math.round(tot(tg,()=>true));
+  const ns=d!=='all'&&ADATE<D.days[d].date,ach=Ac.map((a,i)=>!ns&&T[i]>0?a/T[i]*100:null),wow=Ac.map((a,i)=>!ns&&L[i]>0?(a/L[i]-1)*100:null);
+  return {T,Ac,ach,L,wow};
+}
+const cc=i=>i<COLS.length?(COLS[i].grp==='18'?'c18':'c17'):'csum';
+function tableHtml(d){
+  const r=rowsFor(d),n=COLS.length+3,sc=scope?(scope.startsWith('R:')?scope.slice(2):scope):'WW';
+  const fpv=p=>p==null?'–':p.toFixed(1)+'%',wv=p=>p==null?'–':`<span class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${p>=0?'+':''}${Math.round(p)}%</span>`;
+  const row=(lab,arr,f,cl)=>`<tr class="${cl}"><td class="l">${lab}</td>${arr.map((v,i)=>`<td class="${cc(i)}">${f(v)}</td>`).join('')}</tr>`;
+  return `<table class="mt"><thead><tr><th class="l">${esc(sc)}</th><th class="c18" colspan="3">18 Series</th><th class="c17" colspan="4">17 Series</th><th class="c17">15</th><th class="csum sumh" colspan="3">Summary</th></tr>
+<tr><th class="l dl">${esc(dayLabel(d))}${esc(stateTxt(d))}</th>${COLS.map((c,i)=>`<th class="${cc(i)}">${esc(c.label)}</th>`).join('')}<th class="csum">Total 18</th><th class="csum">Total N-</th><th class="csum">Total</th></tr></thead><tbody>
+${row('Target',r.T,f0,'')}${row('Actual',r.Ac,f0,'act')}${row('%ACH',r.ach,fpv,'ach')}${row('Last Week',r.L,f0,'')}${row('%WoW',r.wow,wv,'wow')}</tbody></table>`;
+}
+function csv(d){
+  const r=rowsFor(d),h=['WW: '+dayLabel(d)+stateTxt(d),...COLS.map(c=>(c.grp==='18'?'18 ':c.grp==='17'?'17 ':'')+c.label),'Total 18','Total N-','Total'];
+  const q=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+  const rows=[h,['Target',...r.T],['Actual',...r.Ac],['%ACH',...r.ach.map(p=>p==null?'':p.toFixed(1))],['Last Week',...r.L],['%WoW',...r.wow.map(p=>p==null?'':Math.round(p))]];
+  const blob=new Blob(['\ufeff'+rows.map(x=>x.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`iPhone_by_model_${d==='all'?'26-27':D.days[d].day}Dec_${(scope||'WW').replace(/[^A-Za-z0-9]+/g,'_')}.csv`;document.body.appendChild(a);a.click();a.remove();
+}
+function render(){
+  const regs=[...new Set(D.areas.map(a=>a.r))].sort();
+  $('scope').innerHTML=`<option value="">WW</option><optgroup label="Region">${regs.map(r=>`<option value="R:${esc(r)}"${scope==='R:'+r?' selected':''}>${esc(r)}</option>`).join('')}</optgroup><optgroup label="Area">${D.areas.map(a=>a.a).sort().map(a=>`<option value="${esc(a)}"${scope===a?' selected':''}>${esc(a)}</option>`).join('')}</optgroup>`;
+  $('scope').value=scope;
+  $('h-asof').textContent=D.asof.slice(8,10)+'/12 '+D.asof.slice(11);
+  $('h-scope').textContent=scope?(scope.startsWith('R:')?scope.slice(2):scope):'WW';
+  const list=[...D.days.map((_,i)=>i),'all'];
+  $('tables').innerHTML=list.map(d=>{const id='mt-'+d,ttl=d==='all'?'รวม 2 วัน':`${D.days[d].day} Dec`;
+    return `<section class="card" id="sec-${d}"><div class="bar"><h2 class="h2">${esc(d==='all'?'สรุปรายรุ่น · รวม 2 วัน':'สรุปรายรุ่น · '+dayLabel(d).split(' · ')[0])} ${d==='all'?'':status(d)}</h2><div class="flt"><button class="btn" type="button" data-cap="sec-${d}" data-title="สรุปรายรุ่น ${esc(ttl)}">📷 Capture</button><button class="btn" type="button" data-csv="${d}">⬇ Export ${esc(d==='all'?'26–27/12':dayLabel(d).split(' · ')[0])}</button></div></div><div class="wrap" id="${id}">${tableHtml(d)}</div></section>`}).join('');
+}
+$('scope').onchange=e=>{scope=e.target.value;render()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-csv]');if(b)csv(b.dataset.csv==='all'?'all':+b.dataset.csv)});
+let shotName='models.png';
+function loadH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function capture(id,title,btn){
+  const old=btn.textContent;btn.textContent='⏳ กำลังสร้างรูป…';btn.disabled=true;
+  try{await loadH2C();const src=$(id),box=document.createElement('div');box.className='capbox';
+    box.innerHTML=`<div class="caphead"><b>📱 iPhone · ${esc(title)}</b><span>${esc($('h-scope').textContent)} · ข้อมูล ณ ${esc(D.asof.slice(11))} น.</span></div>`;
+    const cl=src.cloneNode(true);cl.removeAttribute('id');box.appendChild(cl);document.body.appendChild(box);
+    box.style.width=Math.min(Math.max(src.scrollWidth+72,640),2000)+'px';
+    await (document.fonts?document.fonts.ready:Promise.resolve());
+    const c=await html2canvas(box,{scale:2,backgroundColor:'#f5f5f7',logging:false});box.remove();
+    shotName=`iPhone_${title.replace(/[^A-Za-z0-9ก-๙]+/g,'_')}.png`;
+    $('shot-img').src=c.toDataURL('image/png');$('shot-msg').className='shot-msg';$('shot-msg').textContent='👆 คลิกที่รูปเพื่อคัดลอก แล้ววางใน LINE ได้ทันที (⌘V / Ctrl+V)';$('shot').hidden=false;
+  }catch(e){btn.textContent='สร้างรูปไม่ได้';setTimeout(()=>btn.textContent=old,2500);btn.disabled=false;return}
+  btn.textContent=old;btn.disabled=false;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cap]');if(b)capture(b.dataset.cap,b.dataset.title,b)});
+$('shot-img').onclick=async()=>{try{const blob=await (await fetch($('shot-img').src)).blob();await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);$('shot-msg').className='shot-msg ok';$('shot-msg').textContent='✅ คัดลอกรูปแล้ว ไปวางใน LINE ได้เลย'}catch(e){$('shot-msg').className='shot-msg bad';$('shot-msg').textContent='คัดลอกอัตโนมัติไม่ได้: คลิกขวาที่รูป › Copy Image หรือกดบันทึกเป็นไฟล์'}};
+$('shot-save').onclick=()=>{const a=document.createElement('a');a.href=$('shot-img').src;a.download=shotName;document.body.appendChild(a);a.click();a.remove()};
+$('shot-close').onclick=()=>{$('shot').hidden=true};
+$('shot').addEventListener('click',e=>{if(e.target.id==='shot')$('shot').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('shot').hidden=true});
+render();
+}
+</script>
+</body>
+</html>
