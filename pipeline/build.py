@@ -68,6 +68,8 @@ def load_targets():
     for f in sorted(glob.glob(os.path.join(HERE, 'target_wk*.json'))):
         t = json.load(open(f, encoding='utf-8'))
         t['start_date'] = datetime.date.fromisoformat(t['start'])
+        t['ndays'] = int(t.get('days', 7))  # a short week (e.g. WK53 = 28-31 Dec) sets "days"
+        t['end_date'] = t['start_date'] + datetime.timedelta(t['ndays'] - 1)
         T.append(t)
     return sorted(T, key=lambda t: t['start_date'])
 
@@ -79,7 +81,7 @@ def build(sales_path, stock_path):
     idx = {s[0]: i for i, s in enumerate(S)}
     targets = load_targets()
     mtd_from = datetime.date(2026, 12, 14)
-    last_day = max(t['start_date'] for t in targets) + datetime.timedelta(6)
+    last_day = max(t['end_date'] for t in targets)
 
     allsales, unmapped, new_codes, times = [], 0, collections.Counter(), []
     for r in read_csv(sales_path):
@@ -125,9 +127,10 @@ def build(sales_path, stock_path):
     for s in S:
         tm_area[s[3]] += s[5]
     out = []
-    started = [{'week': t['week'], 'start': t['start_date'].day} for t in targets if t['start_date'] <= asof_all.date()]
+    started = [{'week': t['week'], 'start': t['start_date'].day, 'end': t['end_date'].day}
+               for t in targets if t['start_date'] <= asof_all.date()]
     for tgt in targets:
-        st = tgt['start_date']; en = st + datetime.timedelta(6)
+        st = tgt['start_date']; en = tgt['end_date']; nd = tgt['ndays']
         if st > asof_all.date():
             continue
         missing = sorted({s[3] for s in S} - set(tgt['areas']))
@@ -141,9 +144,9 @@ def build(sales_path, stock_path):
         day_last = {}
         for t in wk_times:
             day_last[t.day] = max(day_last.get(t.day, t), t)
-        tw = [[round(tgt['areas'][s[3]][d] * s[5] / tm_area[s[3]], 4) for d in range(7)] for s in S]
+        tw = [[round(tgt['areas'][s[3]][d] * s[5] / tm_area[s[3]], 4) for d in range(nd)] for s in S]
         out.append({'shops': [s[:10] + [base[i], tw[i]] for i, s in enumerate(S)], 'sales': sales,
-                    'stock': stock, 'fam': FAM, 'caps': CAPS, 'week': tgt['week'], 'start': st.day,
+                    'stock': stock, 'fam': FAM, 'caps': CAPS, 'week': tgt['week'], 'start': st.day, 'ndays': nd,
                     'note': tgt.get('note', ''), 'noMtd': no_mtd,
                     'asof': max(wk_times).strftime('%Y-%m-%d %H:%M'), 'unmapped': unmapped,
                     'dayLast': {d: v.strftime('%H:%M') for d, v in day_last.items()}})
@@ -303,7 +306,7 @@ def line_text(D):
     n = len(A)
     ar = lambda a: '%s %s/%s = %s' % (a['key'], f0(a['ad']), f0(a['td']), fp(a['p']))
     tm = D.get('dayLast', {}).get(day) or asof.strftime('%H:%M')
-    t = ['iPhone %s (%d–%d Dec) — %s %d Dec' % (wk, st, st + 6, DN[asof.weekday()], day),
+    t = ['iPhone %s (%d–%d Dec) — %s %d Dec' % (wk, st, st + D.get('ndays', 7) - 1, DN[asof.weekday()], day),
          'Data as of %02d/12 %s น. · %s' % (day, tm, wk), '',
          '🎯 วันนี้: Target %s · Actual %s' % (f0(td), f0(tot)),
          '%%Ach Day %s · Gap %s' % (fp(pct(tot, td)), sg(tot - td)), '', '',
@@ -323,7 +326,7 @@ def pages_html(weeks, cur, B=None):
     B = B or BATTLE
     h = ''.join('<a class="page%s" href="%s"%s>🎯 iPhone %s<small>%d–%d Dec</small></a>' % (
         ' cur' if w['week'] == cur else '', w['week'].lower() + '.html',
-        ' aria-current="page"' if w['week'] == cur else '', w['week'], w['start'], w['start'] + 6) for w in weeks)
+        ' aria-current="page"' if w['week'] == cur else '', w['week'], w['start'], w.get('end', w['start'] + 6)) for w in weeks)
     if B:
         ds = [datetime.date.fromisoformat(d).day for d in B['days']]
         h += '<a class="page%s" href="battle.html"%s>⚔️ Battle iPhone<small>%d–%d Dec</small></a>' % (
@@ -339,12 +342,15 @@ def render(D, weeks):
     wk, st = D['week'], D['start']
     pages = pages_html(weeks, wk)
     a = D['shops']
-    tday = [round(sum(s[11][d] for s in a)) for d in range(7)]
-    tnote = ('%s: เป้ารายวันของแต่ละ Area (จ.–ศ. %s/วัน · ส.–อา. %s/วัน · รวม %s) กระจายลงร้านตามสัดส่วน Target เดือน Dec '
-             'ของร้านใน Area เดียวกัน (ผลรวมรายร้านเท่ากับเป้า Area พอดี)') % (
-        D['note'] or ('Target ' + wk),
-        '{:,}'.format(tday[0]), '{:,}'.format(tday[5]), '{:,}'.format(sum(tday)))
-    rep = {'__WK__': wk, '__RANGE__': '%d–%d Dec' % (st, st + 6), '__START__': str(st),
+    nd = D.get('ndays', 7)
+    tday = [round(sum(s[11][d] for s in a)) for d in range(nd)]
+    if nd == 7:
+        split = 'จ.–ศ. %s/วัน · ส.–อา. %s/วัน · รวม %s' % ('{:,}'.format(tday[0]), '{:,}'.format(tday[5]), '{:,}'.format(sum(tday)))
+    else:
+        split = '%d วัน · วันละ %s · รวม %s' % (nd, '{:,}'.format(tday[0]), '{:,}'.format(sum(tday)))
+    tnote = ('%s: เป้ารายวันของแต่ละ Area (%s) กระจายลงร้านตามสัดส่วน Target เดือน Dec '
+             'ของร้านใน Area เดียวกัน (ผลรวมรายร้านเท่ากับเป้า Area พอดี)') % (D['note'] or ('Target ' + wk), split)
+    rep = {'__WK__': wk, '__RANGE__': '%d–%d Dec' % (st, st + nd - 1), '__START__': str(st),
            '__TNOTE__': D['note'] or ('Target ' + wk), '__TARGETNOTE__': tnote, '__PAGES__': pages}
     html = ''
     for part in ('head.part', 'body.part'):

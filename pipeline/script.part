@@ -1,7 +1,7 @@
 <script>
 {
 const D=__DATA__;
-const WK=D.week,ST=D.start,EN=ST+6,DAYS=[0,1,2,3,4,5,6].map(i=>ST+i),DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const WK=D.week,ST=D.start,ND=D.ndays||7,EN=ST+ND-1,DAYS=Array.from({length:ND},(_,i)=>ST+i),DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const cum=d=>d<=8?.2493*d/8:d<=15?.2493+.2237*(d-8)/7:d<=22?.473+.2029*(d-15)/7:.6759+.3241*(d-22)/9;
 const AS=new Date(D.asof.replace(' ','T')),ASD=AS.getDate(),FRAC=Math.min(1,Math.max(0.05,(AS.getHours()+AS.getMinutes()/60-10)/10));
 const G18=new Set([0,1,2]);
@@ -20,7 +20,7 @@ const sg=n=>{const r=Math.round(n);return `<span class="${r>0?'pos':r<0?'neg':''
 const sgt=n=>{const r=Math.round(n);return (r>0?'+':'')+f0(r)};
 const uniq=a=>[...new Set(a)].sort();
 const isAll=()=>!st.region&&!st.area&&!st.type;
-const dLabel=d=>`${DN[d-ST]} ${d} Dec`;
+const dLabel=d=>`${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(2026,11,d).getDay()]} ${d} Dec`;
 const live=()=>st.day===ASD&&FRAC<1;
 
 function agg(rows,day){

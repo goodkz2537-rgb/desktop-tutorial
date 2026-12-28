@@ -1,0 +1,98 @@
+{
+ "week": "WK53",
+ "start": "2026-12-28",
+ "days": 4,
+ "note": "Target WK53 = 800/วัน แบ่งตาม Portion WK52",
+ "areas": {
+  "BMA I - North West": [
+   108,
+   108,
+   108,
+   108
+  ],
+  "BMA II - South West": [
+   75,
+   75,
+   75,
+   75
+  ],
+  "BMA III - North East": [
+   90,
+   90,
+   90,
+   90
+  ],
+  "BMA IV - South East": [
+   95,
+   95,
+   95,
+   95
+  ],
+  "BMA V - Central": [
+   83,
+   83,
+   83,
+   83
+  ],
+  "UPC - Central": [
+   29,
+   29,
+   29,
+   29
+  ],
+  "UPC - Central Northeast": [
+   20,
+   20,
+   20,
+   20
+  ],
+  "UPC - East": [
+   63,
+   63,
+   63,
+   63
+  ],
+  "UPC - Lower North": [
+   14,
+   14,
+   14,
+   14
+  ],
+  "UPC - Lower Northeast": [
+   36,
+   36,
+   36,
+   36
+  ],
+  "UPC - Lower South": [
+   20,
+   20,
+   20,
+   20
+  ],
+  "UPC - Upper North": [
+   41,
+   41,
+   41,
+   41
+  ],
+  "UPC - Upper Northeast": [
+   36,
+   36,
+   36,
+   36
+  ],
+  "UPC - Upper South": [
+   49,
+   49,
+   49,
+   49
+  ],
+  "UPC - West": [
+   41,
+   41,
+   41,
+   41
+  ]
+ }
+}
